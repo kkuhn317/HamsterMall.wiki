@@ -65,14 +65,13 @@ Object names in Blender become meshbuffer names in the MESHWORLD file. The game 
 
 ### Name Prefixes
 
-| Prefix | Meaning | Effect |
-|---|---|---|
-| (none) | Normal geometry | Standard rendering and collision |
-| `O:` | Translucent | Rendered with alpha blending |
-| `T:` | Decal | Rendered as a decal on top of other geometry |
-| `N:GLASS` | Glass | Rendered with alpha testing |
-| `E:` | Event | Invisible trigger zone (no visible geometry) |
-| `N:` | Named event | Visible geometry with a collision event |
+| Prefix | Effect |
+|---|---|
+| (none) | Normal geometry — standard rendering and collision |
+| `O:` | Translucent — rendered with alpha blending |
+| `T:` | Decal — rendered as a flat decal on top of other geometry |
+| `N:` | Named event — visible geometry that also has a collision event. `N:GLASS` specifically enables glass/alpha-test rendering. |
+| `E:` | Event — invisible trigger zone (no visible geometry) |
 
 > **Note:** The original Raptisoft wiki used an `S:` prefix (e.g. `S:WALLS`), but the game does not check for `S:` at all. It has no effect and can be omitted. Only the prefixes listed above are recognized by the game.
 

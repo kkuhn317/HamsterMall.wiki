@@ -1,112 +1,121 @@
 # Event Reference
 
-This page lists all event name prefixes and collision events the game recognizes in MESHWORLD meshbuffer names and ref point names.
+This page lists all name prefixes, collision events, and entity types you can use when making levels.
 
-## Meshbuffer Name Prefixes
+## Name Prefixes
 
-These prefixes are checked by the game when loading the MESHWORLD file. They set render flags on the meshbuffer.
+Add these to the start of a mesh object's name in Blender to change how the game renders it.
 
-| Prefix | Field Set | Effect |
-|---|---|---|
-| `O:` | +0x862 | Translucent rendering (alpha blend) |
-| `T:` | +0x85F | Decal rendering |
-| `N:GLASS` | +0x218 | Glass rendering (alpha test) |
-| `E:` | +0x863 | Event trigger (invisible geometry) |
-| `(NOSHADOW)` | +0x85E | Disables shadow casting |
-| `(WANTZ)` | +0x861 | Enables Z-buffer writing |
+| Prefix | Effect |
+|---|---|
+| (none) | Normal geometry — standard rendering and collision |
+| `O:` | Translucent — rendered with alpha blending (for glass, water surfaces, etc.) |
+| `T:` | Decal — rendered as a flat decal on top of other geometry |
+| `N:` | Named event — visible geometry that also has a collision event (see below). `N:GLASS` specifically enables glass/alpha-test rendering. |
+| `E:` | Event — invisible trigger zone. The mesh itself is not rendered, but the ball triggers an event when it touches it. |
 
-These can be combined. For example: `WALLS(NOSHADOW)` renders as normal geometry without shadows.
+### Name Modifiers
+
+Append these in parentheses to any mesh name:
+
+| Modifier | Effect |
+|---|---|
+| `(NOSHADOW)` | Disables shadow casting for this mesh |
+| `(WANTZ)` | Enables Z-buffer writing for this mesh |
+
+Example: `WALLS(NOSHADOW)` = normal geometry that doesn't cast shadows.
 
 > **Note:** Original game levels sometimes use an `S:` prefix (e.g. `S:WALLS`), but the game does not check for `S:` at all. It has no effect and can be omitted.
 
-## Collision Events (Global)
+## E: Events (Invisible Triggers)
 
-These events are checked in `DispatchCollisionEvents` (0x0040C5D0) and work on ALL levels. They are triggered when the ball touches a meshbuffer with the matching name.
+These are placed on mesh planes that the ball passes through. The mesh is invisible in-game. The blue side (normal) of the plane should face the direction the ball approaches from.
 
-### Exact Match Events
+### No parameters
 
-The game uses `__stricmp` (case-insensitive exact match) for these. The name must match exactly (Blender suffixes like `.001` are stripped by HamsterMall during export).
-
-| Event Name | Effect |
+| Name | Effect |
 |---|---|
-| `E:LIMIT` | Kill plane. Respawns ball at last checkpoint. Sets ball+0x1DA=0, ball+0x2E9=1. |
-| `E:BREAK` | Shatters the ball (calls vtable[8]). |
-| `E:JUMP` | Launches ball upward. Sets vertical velocity, grants 200ms dizzy immunity. |
-| `N:GOAL` | Triggers goal reached. Plays "Goal!" music, records finish time. |
-| `N:WATER` | Water zone. Slows ball, sets water flag. |
-| `N:TARPIT` | Tar pit. Stops ball completely, plays tar sound. |
-| `N:NOCONTROL` | Removes player control for 10 frames. |
-| `N:MOUSETRAP` | Mouse trap collision. Plays sound and triggers trap. |
+| `E:LIMIT` | Kill plane — respawns the ball at the last checkpoint |
+| `E:BREAK` | Shatters the ball |
+| `E:JUMP` | Launches the ball upward |
+| `E:DROPIN` | Plays a drop-in sound |
+| `E:PIPEBONK` | Plays a pipe bonk sound, grants brief dizzy immunity |
+| `E:POPOUT` | Plays a pop-out sound, grants brief dizzy immunity |
+| `E:ZOOP` | Plays a zoop sound |
 
-### Prefix Match Events
+### With XML parameters
 
-These use `__strnicmp` (case-insensitive prefix match), so additional text after the prefix is allowed.
+Add XML tags to the name to set parameters:
 
-| Event Prefix | Min Length | Effect |
+| Name | Parameters | Example |
 |---|---|---|
-| `N:SECRET` | 8 | Marks a secret as found via `Rotator_MarkTriggered`. |
-| `N:UNLOCKSECRET` | 14 | Unlocks a secret arena via `CheckArenaUnlock`. |
-| `E:NODIZZY` | 9 | Grants temporary dizzy immunity. Reads `<TIME>ms</TIME>` XML tag for duration. |
-| `E:SAFESWITCH` | 12 | Switches ball to safe state. Reads `(text)` suffix for switch name. |
-| `E:ACTION` | 8 | Custom action. Reads `<ONCE>TRUE</ONCE>` and `<SCORE>value</SCORE>` XML tags. |
-| `E:TRAJECTORY` | 12 | Modifies ball trajectory. Reads `<X>`, `<Y>`, `<Z>` XML tags for direction vector. |
-| `E:DROPIN` | 7 | Drop-in sound trigger. Checks trajectory vector magnitude before playing. |
-| `E:PIPEBONK` | 9 | Pipe bonk sound. Plays directional sound, 100ms dizzy immunity. |
-| `E:POPOUT` | 7 | Pop-out sound. Plays sound channel, 100ms dizzy immunity. |
-| `E:ZOOP` | 6 | Zoop sound. Plays sound channel. |
+| `E:NODIZZY` | `<TIME>ms</TIME>` — duration of dizzy immunity | `E:NODIZZY <TIME>2000</TIME>` |
+| `E:ACTION` | `<SCORE>value</SCORE>` — points awarded. `<ONCE>TRUE</ONCE>` — only triggers once. | `E:ACTION <SCORE>500</SCORE> <ONCE>TRUE</ONCE>` |
+| `E:TRAJECTORY` | `<X>`, `<Y>`, `<Z>` — direction vector to modify ball trajectory | `E:TRAJECTORY <X>1.0</X> <Y>0.0</Y> <Z>0.5</Z>` |
+| `E:SAFESWITCH` | `(name)` — suffix for switch identification | `E:SAFESWITCH(door1)` |
 
-## Per-Level Events
+## N: Events (Visible Geometry with Collision)
 
-Some events are level-specific. Each level's collision handler (vtable[29]) checks for its own set of events BEFORE calling the global `DispatchCollisionEvents`. This means:
+These are visible mesh objects that also trigger an event when the ball touches them.
 
-- An event that works on one level may not work on another
-- The original level file determines which events are available
-- If you replace a level file, you get that level's event set
+### Always available (work on all levels)
 
-### Known Level-Specific Events
-
-| Level | Exclusive Events |
+| Name | Effect |
 |---|---|
-| Beginner (LevelCascade) | `N:BUMPER1` through `N:BUMPER4` |
-| Toob (Level8) | `N:BUMPER1` through `N:BUMPER5` |
-| Tower (Level4) | Bridge, Tipper, Turret objects |
-| Dizzy (Level3) | Swirl rotators |
-| Impossible (LevelImpossible) | Rotators, Pendulums, Loopers, Gears |
+| `N:GOAL` | Triggers the goal — finishes the race, records time |
+| `N:WATER` | Water zone — slows the ball down |
+| `N:TARPIT` | Tar pit — stops the ball completely |
+| `N:NOCONTROL` | Removes player control briefly |
+| `N:MOUSETRAP` | Triggers a mouse trap |
+| `N:GLASS` | Glass — rendered with alpha testing, ball collides with it |
+| `N:SECRET` | Marks a secret as found |
+| `N:UNLOCKSECRET` | Unlocks a secret arena |
 
-### Bumper Numbering
+### Level-specific (only work on certain levels)
 
-`N:BUMPER` uses a `%d` format string, so it must be numbered: `N:BUMPER1`, `N:BUMPER2`, etc. The maximum number depends on the level's original bumper count. `N:BUMPER1` is always safe.
+These events depend on which level slot you replace. Each level has its own collision handler that only checks for specific events.
 
-## Ref Point Types (Section 1)
+| Name | Effect | Works on |
+|---|---|---|
+| `N:BUMPER1` | Bumper — bounces the ball away | Beginner (LevelCascade), Toob (Level8) |
 
-These are entity spawn points, not collision events. They are read from Section 1 of the MESHWORLD file.
+**Bumper numbering:** Use `N:BUMPER1`, `N:BUMPER2`, etc. The maximum number depends on the level's original bumper count (Beginner: 4, Toob: 5). `N:BUMPER1` is always safe.
+
+If an event doesn't work, try replacing a different level slot. See [Getting Started](Getting-Started) for the full list of level file names.
+
+## Entity Ref Points
+
+These are empty objects placed in the scene to spawn game entities. They are NOT collision events — they are spawn points read from the ref points section of the MESHWORLD file.
 
 | Name | Description |
 |---|---|
-| `START1-1` | Player 1 start (numbering: player-difficulty) |
-| `START2-1` | Player 2 start |
-| `START3-1` | Player 3 start |
-| `START4-1` | Player 4 start |
-| `SAFESPOT` | Respawn checkpoint |
-| `BADBALL` | Enemy ball (8-ball). Supports `<CHASE>`, `<HOME>`, `<SIZE>`, `<SPINDISTANCE>` tags |
+| `START1-1` | Player 1 start position |
+| `START2-1` | Player 2 start position |
+| `START3-1` | Player 3 start position |
+| `START4-1` | Player 4 start position |
+| `SAFESPOT` | Respawn checkpoint — ball returns here after hitting a kill plane |
+| `BADBALL` | Enemy ball. Optional tags: `<CHASE>1</CHASE>`, `<HOME>x y z</HOME>`, `<SIZE>float</SIZE>`, `<SPINDISTANCE>float</SPINDISTANCE>` |
 | `MOUSETRAP` | Mouse trap obstacle |
 | `SECRET` | Secret area trigger |
-| `UNLOCKSECRET` | Secret arena unlock |
-| `FLAG01`-`FLAG18` | Decorative flags |
+| `UNLOCKSECRET` | Unlocks a secret arena |
+| `FLAG01`–`FLAG18` | Decorative flags |
 | `SMALLFLAG` | Small decorative flag |
 | `BRIDGE` | Bridge object |
 | `PLATFORM` | Platform entity |
-| `SAFESPOT` | Safe respawn point |
 | `ROTATER` | Swirl rotator (Impossible/Dizzy) |
 
 ## XML Tag Format
 
-Some events support inline XML tags for parameters. These are parsed from the meshbuffer name string using `MWParser_ReadTag`.
+Some events support inline XML tags for parameters. These are added directly to the mesh object name in Blender.
 
-Format: `E:EVENTNAME <TAGNAME>value</TAGNAME> <TAGNAME2>value2</TAGNAME2>`
+Format: `EVENTNAME <TAGNAME>value</TAGNAME> <TAGNAME2>value2</TAGNAME2>`
 
-Example: `E:NODIZZY <TIME>2000</TIME>`
-Example: `E:ACTION <SCORE>500</SCORE> <ONCE>TRUE</ONCE>`
-Example: `E:TRAJECTORY <X>1.0</X> <Y>0.0</Y> <Z>0.5</Z>`
+The entire string (including tags) is stored as the meshbuffer name in the MESHWORLD file. HamsterMall preserves it through the glTF round-trip.
 
-The entire string (including tags) is stored as the meshbuffer name in the MESHWORLD file.
+## Camera Objects
+
+| Name | Description |
+|---|---|
+| `C:CameraLocus` | Camera path — either a tilted mesh or a parent of numbered child empties (`01`, `02`, `03`, etc.) |
+
+If no camera path is present, the camera follows the player from behind (like 2-player mode).
