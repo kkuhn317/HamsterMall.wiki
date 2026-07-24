@@ -15,7 +15,9 @@ These prefixes are checked by the game when loading the MESHWORLD file. They set
 | `(NOSHADOW)` | +0x85E | Disables shadow casting |
 | `(WANTZ)` | +0x861 | Enables Z-buffer writing |
 
-These can be combined. For example: `S:WALLS(NOSHADOW)` renders as solid geometry without shadows.
+These can be combined. For example: `WALLS(NOSHADOW)` renders as normal geometry without shadows.
+
+> **Note:** Original game levels sometimes use an `S:` prefix (e.g. `S:WALLS`), but the game does not check for `S:` at all. It has no effect and can be omitted.
 
 ## Collision Events (Global)
 

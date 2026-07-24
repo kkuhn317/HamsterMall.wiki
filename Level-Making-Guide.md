@@ -53,7 +53,7 @@ The easiest way to make the basic ground and platform structures is to use [Marb
 If you do not own Marble Race or want to build everything in Blender:
 
 - **Floors**: Any mesh object will work. The ball rolls on top of it.
-- **Walls**: Name the mesh object `S:WALLS(NOSHADOW)` to mark it as a wall that doesn't cast shadows. The `S:` prefix tells the game to render it as a solid mesh, and `(NOSHADOW)` disables shadow casting for performance.
+- **Walls**: Name the mesh object `WALLS(NOSHADOW)`. The `(NOSHADOW)` modifier disables shadow casting for performance.
 
 ### Important: Keep floors and walls as separate objects
 
@@ -68,12 +68,13 @@ Object names in Blender become meshbuffer names in the MESHWORLD file. The game 
 | Prefix | Meaning | Effect |
 |---|---|---|
 | (none) | Normal geometry | Standard rendering and collision |
-| `S:` | Solid mesh | Rendered normally (used for walls) |
 | `O:` | Translucent | Rendered with alpha blending |
 | `T:` | Decal | Rendered as a decal on top of other geometry |
 | `N:GLASS` | Glass | Rendered with alpha testing |
 | `E:` | Event | Invisible trigger zone (no visible geometry) |
 | `N:` | Named event | Visible geometry with a collision event |
+
+> **Note:** The original Raptisoft wiki used an `S:` prefix (e.g. `S:WALLS`), but the game does not check for `S:` at all. It has no effect and can be omitted. Only the prefixes listed above are recognized by the game.
 
 ### Name Modifiers
 
