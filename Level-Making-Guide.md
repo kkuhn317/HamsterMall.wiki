@@ -184,8 +184,8 @@ Common ref points:
 |---|---|
 | `START1-1` | Player 1 start position |
 | `SAFESPOT` | Respawn checkpoint — single point where the ball respawns after breaking or falling off |
-| `BADBALL` | Enemy ball. Optional: `<CHASE>1</CHASE>`, `<HOME>x y z</HOME>`, `<SIZE>float</SIZE>`, `<SPINDISTANCE>float</SPINDISTANCE>` |
-| `MOUSETRAP` | Mouse trap obstacle |
+| `BADBALL` | Enemy 8-ball. Works on all levels. Optional: `<CHASE>1</CHASE>`, `<HOME>x y z</HOME>`, `<SIZE>float</SIZE>`, `<SPINDISTANCE>float</SPINDISTANCE>` |
+| `MOUSETRAP` | Mouse trap obstacle. Works on all levels. |
 | `FLAG01`–`FLAG18` | Decorative flags |
 | `BRIDGE` | Bridge object |
 | `SMALLFLAG` | Small decorative flag |

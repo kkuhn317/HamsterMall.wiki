@@ -76,9 +76,9 @@ These events depend on which level slot you replace. Each level has its own coll
 
 | Name | Effect | Works on |
 |---|---|---|
-| `N:BUMPER1` | Bumper — bounces the ball away | Beginner (LevelCascade), Toob (Level8) |
+| `N:BUMPER1` | Bumper — bounces the ball away | Beginner (LevelCascade), Intermediate (Level2), Master (Level10), Arena-Beginner, Arena-Toob |
 
-**Bumper numbering:** Use `N:BUMPER1`, `N:BUMPER2`, etc. The maximum number depends on the level's original bumper count (Beginner: 4, Toob: 5). `N:BUMPER1` is always safe.
+**Bumper numbering:** Use `N:BUMPER1`, `N:BUMPER2`, etc. The maximum number depends on the level's original bumper count. `N:BUMPER1` is always safe.
 
 If an event doesn't work, try replacing a different level slot. See [Getting Started](Getting-Started) for the full list of level file names.
 
@@ -95,8 +95,8 @@ These are empty objects placed in the scene to spawn game entities. They are NOT
 | `START-DEBUG` | Debug start position — in single player, the ball spawns here instead of the normal start. Useful for testing specific sections of a level. |
 | `SAFESPOT` | Respawn checkpoint — single point where the ball respawns after breaking or falling off. The game finds the nearest one to the ball's last grounded position that is higher than the ball. |
 | `SAFEPOS` | Alternative name for SAFESPOT (both work) |
-| `BADBALL` | Enemy ball. Optional tags: `<CHASE>1</CHASE>`, `<HOME>x y z</HOME>`, `<SIZE>float</SIZE>`, `<SPINDISTANCE>float</SPINDISTANCE>` |
-| `MOUSETRAP` | Mouse trap obstacle |
+| `BADBALL` | Enemy 8-ball. Works on all levels. Optional tags: `<CHASE>1</CHASE>`, `<HOME>x y z</HOME>`, `<SIZE>float</SIZE>`, `<SPINDISTANCE>float</SPINDISTANCE>` |
+| `MOUSETRAP` | Mouse trap obstacle. Works on all levels. |
 | `SECRET` | Secret area trigger |
 | `UNLOCKSECRET` | Unlocks a secret arena |
 | `FLAG01`–`FLAG18` | Decorative flags |
