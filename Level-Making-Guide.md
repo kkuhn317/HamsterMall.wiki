@@ -116,7 +116,7 @@ When the ball hits a kill plane (`E:LIMIT`), it breaks immediately. The camera s
 
 ## Adding Special Objects
 
-See the [Event Reference](Event-Reference) for a complete list of special objects and events.
+See the [Event & Object Reference](Level-Objects-Reference) for a complete list of special objects and events.
 
 ### Mesh-based events (visible geometry):
 

@@ -25,7 +25,7 @@ This wiki was largely written by Hamsterbot, an AI. There are likely some things
 
 - [Getting Started](Getting-Started) - Quick walkthrough of the extract → edit → export workflow
 - [Level Making Guide](Level-Making-Guide) - How to build levels in Blender (based on the original Raptisoft wiki tutorial)
-- [Event Reference](Event-Reference) - Complete list of all event name prefixes the game recognizes
+- [Event & Object Reference](Level-Objects-Reference) - Complete list of all event names, collision events, and level-specific objects
 - [Texture Guide](Texture-Guide) - How textures work in MESHWORLD and glTF
 - [Material Properties](Material-Properties) - How materials map between MESHWORLD and Blender
 - [Troubleshooting](Troubleshooting) - Common issues and fixes

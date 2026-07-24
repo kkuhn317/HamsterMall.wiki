@@ -1,27 +1,87 @@
-# Level Objects Reference
+# Event & Object Reference
 
-Complete reference of all level-specific objects, entities, and collision events in Hamsterball. This page was compiled by decompiling every level init function and collision handler in the game binary.
+Complete reference of all name prefixes, collision events, entities, and level-specific objects in Hamsterball. Compiled by decompiling every level init function and collision handler in the game binary.
 
-## How Level-Specific Objects Work
+## Name Prefixes
 
-The game has two types of level-specific code:
+Add these to the start of a mesh object's name in Blender to change how the game renders it.
 
-1. **Level init functions** (`Scene_LoadLevel*`) — These run when a level loads. They scan the MESHWORLD ref points and meshbuffer names for specific object names, then create game entities from them (e.g. Magnifier, Vacuum, Sawblade, Rotator).
+| Prefix | Effect |
+|---|---|
+| (none) | Normal geometry — standard rendering and collision |
+| `O:` | Translucent — rendered with alpha blending |
+| `T:` | Decal — rendered as a flat decal on top of other geometry |
+| `N:` | Named event — visible geometry that also has a collision event. `N:GLASS` specifically enables glass/alpha-test rendering. |
+| `E:` | Event — invisible trigger zone (no visible geometry) |
 
-2. **Per-level collision handlers** — Each level has its own collision dispatch function that checks for specific event names BEFORE the global `DispatchCollisionEvents`. If a level doesn't have its own handler, only global events work.
+### Name Modifiers
 
-This means: **if you replace a level file, you get that level's object support.** A vacuum object placed in the Beginner Race won't work because Beginner's init function doesn't look for `VAC-IN`.
+Append these in parentheses to any mesh name:
 
-## Global Objects (All Levels)
+| Modifier | Effect |
+|---|---|
+| `(NOSHADOW)` | Disables shadow casting for this mesh |
+| `(WANTZ)` | Enables Z-buffer writing for this mesh |
 
-These are spawned by `Board_Setup` and work on every level:
+Example: `WALLS(NOSHADOW)` = normal geometry that doesn't cast shadows.
 
-| Ref Point | Description |
+> **Note:** Original game levels sometimes use an `S:` prefix (e.g. `S:WALLS`), but the game does not check for `S:` at all. It has no effect and can be omitted.
+
+## Global Collision Events (All Levels)
+
+These are checked by the game's global `DispatchCollisionEvents` and work on every level.
+
+### E: Events (Invisible Triggers)
+
+Place these on mesh planes. The mesh is invisible in-game. The blue side (normal) should face the direction the ball approaches from.
+
+#### No parameters
+
+| Name | Effect |
+|---|---|
+| `E:LIMIT` | Kill plane — ball breaks, respawns at nearest safe spot |
+| `E:BREAK` | Shatters the ball |
+| `E:JUMP` | Launches the ball upward |
+| `E:DROPIN` | Plays a drop-in sound |
+| `E:PIPEBONK` | Plays a pipe bonk sound, brief dizzy immunity |
+| `E:POPOUT` | Plays a pop-out sound, brief dizzy immunity |
+| `E:ZOOP` | Plays a zoop sound |
+
+#### With XML parameters
+
+Add XML tags to the name to set parameters:
+
+| Name | Parameters | Example |
+|---|---|---|
+| `E:NODIZZY` | `<TIME>ms</TIME>` — duration of dizzy immunity | `E:NODIZZY <TIME>2000</TIME>` |
+| `E:ACTION` | `<SCORE>value</SCORE>` — points awarded. `<ONCE>TRUE</ONCE>` — only triggers once. | `E:ACTION <SCORE>500</SCORE> <ONCE>TRUE</ONCE>` |
+| `E:TRAJECTORY` | `<X>`, `<Y>`, `<Z>` — direction vector | `E:TRAJECTORY <X>1.0</X> <Y>0.0</Y> <Z>0.5</Z>` |
+| `E:SAFESWITCH` | `(name)` — suffix for switch identification | `E:SAFESWITCH(door1)` |
+
+### N: Events (Visible Geometry with Collision)
+
+These are visible mesh objects that also trigger an event when the ball touches them.
+
+| Name | Effect |
+|---|---|
+| `N:GOAL` | Triggers the goal — finishes the race, records time |
+| `N:TARPIT` | Tar pit — stops the ball completely |
+| `N:NOCONTROL` | Removes player control briefly |
+| `N:MOUSETRAP` | Triggers a mouse trap |
+| `N:GLASS` | Glass — rendered with alpha testing, ball collides with it |
+| `N:SECRET` | Marks a secret as found |
+| `N:UNLOCKSECRET` | Unlocks a secret arena |
+
+## Global Ref Points (All Levels)
+
+These are empty objects placed in the scene to spawn game entities. They work on every level.
+
+| Name | Description |
 |---|---|
 | `START1-1` through `START4-1` | Player start positions |
-| `START-DEBUG` | Debug start (single player only, overrides normal start) |
-| `SAFESPOT` / `SAFEPOS` | Respawn checkpoint (single point) |
-| `BADBALL` | Enemy 8-ball. Tags: `<CHASE>`, `<HOME>`, `<SIZE>`, `<SPINDISTANCE>` |
+| `START-DEBUG` | Debug start — in single player, ball spawns here instead of the normal start. Useful for testing. |
+| `SAFESPOT` / `SAFEPOS` | Respawn checkpoint — single point where the ball respawns after breaking or falling off |
+| `BADBALL` | Enemy 8-ball. Tags: `<CHASE>1</CHASE>`, `<HOME>x y z</HOME>`, `<SIZE>float</SIZE>`, `<SPINDISTANCE>float</SPINDISTANCE>` |
 | `MOUSETRAP` | Mouse trap obstacle |
 | `SECRET` | Secret area trigger |
 | `UNLOCKSECRET` | Unlocks a secret arena |
@@ -29,97 +89,122 @@ These are spawned by `Board_Setup` and work on every level:
 | `SMALLFLAG` | Small decorative flag |
 | `BRIDGE` | Bridge object |
 
-## Global Collision Events (All Levels)
+## Camera Objects
 
-These are checked by the global `DispatchCollisionEvents` and work on every level:
+| Name | Description |
+|---|---|
+| `C:CameraLocus` | Camera path — either a tilted mesh or a parent of numbered child empties (`01`, `02`, `03`, etc.) |
 
-| Event | Type | Effect |
-|---|---|---|
-| `E:LIMIT` | Invisible | Kill plane — ball breaks, respawns at nearest safe spot |
-| `E:BREAK` | Invisible | Shatters the ball |
-| `E:JUMP` | Invisible | Launches ball upward, 200ms dizzy immunity |
-| `E:DROPIN` | Invisible | Drop-in sound |
-| `E:PIPEBONK` | Invisible | Pipe bonk sound, 100ms dizzy immunity |
-| `E:POPOUT` | Invisible | Pop-out sound, 100ms dizzy immunity |
-| `E:ZOOP` | Invisible | Zoop sound |
-| `E:NODIZZY` | Invisible | Dizzy immunity. XML: `<TIME>ms</TIME>` |
-| `E:ACTION` | Invisible | Custom action. XML: `<SCORE>`, `<ONCE>TRUE</ONCE>` |
-| `E:TRAJECTORY` | Invisible | Trajectory modifier. XML: `<X>`, `<Y>`, `<Z>` |
-| `E:SAFESWITCH` | Invisible | Switches ball to safe state. Suffix: `(name)` |
-| `N:GOAL` | Visible | Goal trigger |
-| `N:TARPIT` | Visible | Tar pit — stops ball |
-| `N:NOCONTROL` | Visible | Removes player control briefly |
-| `N:MOUSETRAP` | Visible | Triggers mouse trap collision |
-| `N:GLASS` | Visible | Glass rendering (alpha test) |
-| `N:SECRET` | Visible | Marks secret as found |
-| `N:UNLOCKSECRET` | Visible | Unlocks secret arena |
+If no camera path is present, the camera follows the player from behind.
 
-## Level-Specific Objects by Level
+## XML Tag Format
 
-### Warm-Up (Level1)
+Some events support inline XML tags for parameters. These are added directly to the mesh object name in Blender.
+
+Format: `EVENTNAME <TAGNAME>value</TAGNAME> <TAGNAME2>value2</TAGNAME2>`
+
+The entire string (including tags) is stored as the meshbuffer name in the MESHWORLD file. HamsterMall preserves it through the glTF round-trip.
+
+## Level-Specific Objects
+
+The game has two types of level-specific code:
+
+1. **Level init functions** — Run when a level loads. They scan the MESHWORLD ref points and meshbuffer names for specific object names, then create game entities from them.
+2. **Per-level collision handlers** — Each level has its own collision dispatch that checks for specific event names before the global handler.
+
+This means: **if you replace a level file, you get that level's object support.** A vacuum object placed in the Beginner Race won't work because Beginner's init function doesn't look for `VAC-IN`.
+
+Levels are listed in game order:
+
+### Warm-Up (level1)
 
 No level-specific objects. Only global events.
 
-### Beginner (LevelCascade)
+### Beginner (levelcascade)
 
 | Object/Event | Name | Type | Effect |
 |---|---|---|---|
 | Bumper | `N:BUMPER1`–`N:BUMPER8` | Visible | Bounces ball. Numbered 1–8. |
-| Sawblade alert | `E:ALERTSAW1` | Invisible | Alerts sawblade 1 (Pipsqueak+ difficulty) |
-| Sawblade alert | `E:ALERTSAW2` | Invisible | Alerts sawblade 2 (Pipsqueak+ difficulty) |
-| Branch path | `E:BRANCH(A)` | Invisible | Branch path A — teleports ball (Pipsqueak+ difficulty) |
-| Branch path | `E:BRANCH(B)` | Invisible | Branch path B — teleports ball, faster (Pipsqueak+ difficulty) |
+| Sawblade alert | `E:ALERTSAW1` | Invisible | Alerts sawblade 1 |
+| Sawblade alert | `E:ALERTSAW2` | Invisible | Alerts sawblade 2 |
+| Branch path | `E:BRANCH(A)` | Invisible | Branch path A — teleports ball |
+| Branch path | `E:BRANCH(B)` | Invisible | Branch path B — teleports ball, faster |
 | Spinny | `N:SPINNY` | Visible | Adds ball to rotator |
 | Sawteeth | `N:SAWTEETH` | Visible | Pushes ball with trajectory force |
 
-**Ref points used:** `SAWBLADE`, `E:BRANCH-POS01` through `E:BRANCH-POS05`, `E:BRANCH-VECTOR01` through `E:BRANCH-VECTOR05`, `SPINNY`
+Ref points: `SAWBLADE`, `SPINNY`, `E:BRANCH-POS01`–`E:BRANCH-POS05`, `E:BRANCH-VECTOR01`–`E:BRANCH-VECTOR05`
 
-### Intermediate (Level2)
+### Intermediate (level2)
 
-No level-specific objects. Only global events. (Simple level — just loads and plays.)
+No level-specific objects. Only global events.
 
-### Dizzy (Level3)
+### Dizzy (level3)
 
 | Object/Event | Name | Type | Effect |
 |---|---|---|---|
-| Swirl | `N:SWIRL` | Visible | Activates swirl — sets ball flag |
+| Swirl | `N:SWIRL` | Visible | Activates swirl |
 | Water wheel | `N:WATERWHEEL` | Visible | Sets ball flag for water wheel interaction |
-| Wheel embed | `N:WHEELEMBED` | Visible | Transforms ball position relative to wheel center, removes control briefly |
-| Tar bubble | `TarBubble` | Ref point | Tar bubble entity (collected during level load) |
+| Wheel embed | `N:WHEELEMBED` | Visible | Transforms ball position relative to wheel center |
+| Tar bubble | `TarBubble` | Ref point | Tar bubble entity |
 
-**Ref points used:** `SWIRL`, `TIPPER`
+Ref points: `SWIRL`, `TIPPER`
 
-### Tower (Level4)
+### Tower (level4)
 
 | Object/Event | Name | Type | Effect |
 |---|---|---|---|
-| Catapult | `E:CATAPULTBOTTOM` | Invisible | Launches ball via catapult (1000ms no-control) |
+| Catapult | `E:CATAPULTBOTTOM` | Invisible | Launches ball via catapult |
 | Trapdoor | `N:TRAPDOOR` | Visible | Activates matching trapdoor |
 | Trapdoor open | `E:OPENSESAME` | Invisible | Opens all trapdoors |
-| Mace | `N:MACE` | Visible | Ball breaks if mace is active and not already triggered |
+| Mace | `N:MACE` | Visible | Ball breaks if mace is active |
 | Mace trigger | `E:MACETRIGGER` | Invisible | Activates all maces |
 | Bite | `E:BITE` | Invisible | Resets a counter and sets timer |
 
-**Ref points used:** `CATAPULT`, `TRAPDOOR`, `MACE`, `TURRET`
+Ref points: `CATAPULT`, `TRAPDOOR`, `MACE`, `TURRET`
 
-### Expert (Level5)
+### Up (levelup)
 
 | Object/Event | Name | Type | Effect |
 |---|---|---|---|
-| Bonk hammer call | `E:CALLHAMMER` | Invisible | Summons Bonk popup (Pipsqueak+ difficulty) |
-| Hammer chase | `E:HAMMERCHASE` | Invisible | Starts hammer chase (Pipsqueak+ difficulty) |
-| Sawblade alert 1 | `E:ALERTSAW1` | Invisible | Alerts sawblade 1 (Pipsqueak+ difficulty) |
-| Sawblade alert 2 | `E:ALERTSAW2` | Invisible | Alerts sawblade 2 (Pipsqueak+ difficulty) |
-| Sawblade activate 1 | `E:ACTIVATESAW1` | Invisible | Activates sawblade 1 (Pipsqueak+ difficulty) |
-| Sawblade activate 2 | `E:ACTIVATESAW2` | Invisible | Activates sawblade 2 (Pipsqueak+ difficulty) |
+| Vacuum | `VAC-IN` | Ref point | Vacuum intake. Paired with `VAC-OUT` and `VAC-VEC` ref points |
+| Vacuum popout | `E:VACPOPOUT` | Invisible | Resizes ball, plays pop-out sound |
+| Low inertia | `E:HELPINERTIA` | Invisible | Reduces ball inertia (easier control) |
+| High inertia | `E:UNHELPINERTIA` | Invisible | Restores normal ball inertia |
+| Speed cylinder | `N:SPEEDCYLINDER` | Visible | Plays collision sound |
+| Extra time | `N:EXTRATIME` | Visible | Awards 500ms extra time (once per player) |
+
+Ref points: `VAC-IN`, `VAC-OUT`, `VAC-VEC`, `TIMEBUTTON`
+
+### Neon (leveldark)
+
+| Object/Event | Name | Type | Effect |
+|---|---|---|---|
+| Pegs | `E:PEGS` | Invisible | Increments peg counter (once per ball) |
+| No pegs | `E:NOPEGS` | Invisible | Decrements peg counter (once per ball) |
+| Trap pop | `E:TRAPPOP` | Invisible | Starts trap sound |
+| Heat on | `E:HEATON` | Invisible | Adds ball to pendulum heat list |
+| Heat off | `E:HEATOFF` | Invisible | Removes ball from heat list |
+| Kill plane | `E:LIMIT` | Invisible | Kill plane (also removes from heat list) |
+
+Neon also creates player light objects that follow each player.
+
+### Expert (level5)
+
+| Object/Event | Name | Type | Effect |
+|---|---|---|---|
+| Bonk hammer call | `E:CALLHAMMER` | Invisible | Summons Bonk popup |
+| Hammer chase | `E:HAMMERCHASE` | Invisible | Starts hammer chase |
+| Sawblade alert 1 | `E:ALERTSAW1` | Invisible | Alerts sawblade 1 |
+| Sawblade alert 2 | `E:ALERTSAW2` | Invisible | Alerts sawblade 2 |
+| Sawblade activate 1 | `E:ACTIVATESAW1` | Invisible | Activates sawblade 1 |
+| Sawblade activate 2 | `E:ACTIVATESAW2` | Invisible | Activates sawblade 2 |
 | Alert judges | `E:ALERTJUDGES` | Invisible | Resets all judges |
 | Score display | `E:SCORE` (prefix) | Invisible | Sets score display time. Suffix: number |
 | Bell | `E:BELL` (prefix) | Invisible | Rings bell, awards 500ms extra time (once per player) |
-| Jump | `E:JUMP` | Invisible | Jump pad (same as global, but handled locally too) |
 
-**Ref points used:** `BONKBASH`, `BONKPOPUP`, `SAWBLADE`, `JUDGE`, `BELL`
+Ref points: `BONKBASH`, `BONKPOPUP`, `SAWBLADE`, `JUDGE`, `BELL`
 
-### Odd (Level6)
+### Odd (level6)
 
 | Object/Event | Name | Type | Effect |
 |---|---|---|---|
@@ -127,7 +212,7 @@ No level-specific objects. Only global events. (Simple level — just loads and 
 | Jump pipe 1 | `N:JUMPFIRST` | Visible | Teleports ball to `JUMPPIPE1` position |
 | Jump pipe 2 | `N:JUMPSECOND` | Visible | Teleports ball to `JUMPPIPE2` position |
 | Shrink | `E:SHRINK` | Invisible | Shrinks ball, moves to `SHRINKCENTER` |
-| Grow sound | `E:GROWSOUND` | Invisible | Plays grow sound (cooldown) |
+| Grow sound | `E:GROWSOUND` | Invisible | Plays grow sound |
 | Grow | `E:GROW` | Invisible | Grows ball back |
 | Drop lift | `E:DROPLIFT` | Invisible | Drops a lift object |
 | Pipe random | `E:PIPERANDOM` | Invisible | Random pipe teleport — sends ball to `PIPERANDOM1` or `PIPERANDOM2` |
@@ -138,76 +223,50 @@ No level-specific objects. Only global events. (Simple level — just loads and 
 | Pipe 2 kill | `E:LIMITPIPE2` | Invisible | Kill plane (only kills if ball used pipe 2) |
 | Swallow | `E:SWALLOW` | Invisible | Sets swallow flag on ball |
 
-**Ref points used:** `LAUNCH01`, `LAUNCH02`, `LAUNCH03`, `LAUNCHPOINT`, `JUMPPIPE1`, `JUMPPIPE2`, `SHRINKCENTER`, `PIPERANDOM1`, `PIPERANDOM2`, `CHROMESHADOW`
+Ref points: `LAUNCH01`, `LAUNCH02`, `LAUNCH03`, `LAUNCHPOINT`, `JUMPPIPE1`, `JUMPPIPE2`, `SHRINKCENTER`, `PIPERANDOM1`, `PIPERANDOM2`, `CHROMESHADOW`
 
-### Toob (Level8)
+### Wobbly (level7)
+
+No level-specific objects. Only global events.
+
+### Toob (level8)
 
 | Object/Event | Name | Type | Effect |
 |---|---|---|---|
 | Bumper | `N:BUMPER1`–`N:BUMPER8` | Visible | Bounces ball. Numbered 1–8. |
 | Spinny | `N:SPINNY` | Visible | Adds ball to rotator |
 | Sawteeth | `N:SAWTEETH` | Visible | Pushes ball with trajectory force |
-| Sawblade alert | `E:ALERTSAW1` | Invisible | Alerts sawblade (Pipsqueak+ difficulty) |
-| Sawblade alert | `E:ALERTSAW2` | Invisible | Alerts sawblade 2 (Pipsqueak+ difficulty) |
-| Branch path | `E:BRANCH(A)` | Invisible | Branch path A (Pipsqueak+ difficulty) |
-| Branch path | `E:BRANCH(B)` | Invisible | Branch path B, faster (Pipsqueak+ difficulty) |
+| Sawblade alert | `E:ALERTSAW1` | Invisible | Alerts sawblade 1 |
+| Sawblade alert | `E:ALERTSAW2` | Invisible | Alerts sawblade 2 |
+| Branch path | `E:BRANCH(A)` | Invisible | Branch path A |
+| Branch path | `E:BRANCH(B)` | Invisible | Branch path B, faster |
 
-**Ref points used:** `SAWBLADE`, `SPINNY`, `BLOCKDAWG1`, `BLOCKDAWG2`, `BLOCKDAWG3`
+Ref points: `SAWBLADE`, `SPINNY`, `BLOCKDAWG1`, `BLOCKDAWG2`, `BLOCKDAWG3`
 
-### Up (LevelUp)
+### Glass (levelglass)
 
-| Object/Event | Name | Type | Effect |
-|---|---|---|---|
-| Vacuum | `VAC-IN` | Ref point | Vacuum intake point. Paired with `VAC-OUT` and `VAC-VEC` ref points |
-| Vacuum popout | `E:VACPOPOUT` | Invisible | Resizes ball, plays pop-out sound |
-| Low inertia | `E:HELPINERTIA` | Invisible | Reduces ball inertia (easier control) |
-| High inertia | `E:UNHELPINERTIA` | Invisible | Restores normal ball inertia |
-| Speed cylinder | `N:SPEEDCYLINDER` | Visible | Plays collision sound |
-| Extra time | `N:EXTRATIME` | Visible | Awards 500ms extra time (once per player) |
+No level-specific collision events. Level init marks all balls with a flag (glass-related rendering). Only global events.
 
-**Ref points used:** `VAC-IN`, `VAC-OUT`, `VAC-VEC`, `TIMEBUTTON`
-
-### Sky (Level9)
+### Sky (level9)
 
 | Object/Event | Name | Type | Effect |
 |---|---|---|---|
-| Magnifying glass | `MAGNIFYER` | Ref point | Spawns magnifying glass entity (Pipsqueak+ difficulty) |
-| Pillar | `PILLAR` | Ref point | Sky pillar object (collected during level load) |
+| Magnifying glass | `MAGNIFYER` | Ref point | Spawns magnifying glass entity |
+| Pillar | `PILLAR` | Ref point | Sky pillar object |
 | Cloudscape | `CLOUDSCAPE` | Ref point | Cloudscape reference point |
 
-**Note:** Sky also modifies the camera projection (narrower FOV).
+Sky also modifies the camera projection (narrower FOV).
 
-### Wobbly (Level7)
-
-No level-specific objects. Only global events.
-
-### Neon (LevelDark)
-
-| Object/Event | Name | Type | Effect |
-|---|---|---|---|
-| Pegs | `E:PEGS` | Invisible | Increments peg counter (once per ball) |
-| No pegs | `E:NOPEGS` | Invisible | Decrements peg counter (once per ball) |
-| Trap pop | `E:TRAPPOP` | Invisible | Starts trap sound (Pipsqueak+ difficulty) |
-| Heat on | `E:HEATON` | Invisible | Adds ball to pendulum heat list (Pipsqueak+ difficulty) |
-| Heat off | `E:HEATOFF` | Invisible | Removes ball from heat list (Pipsqueak+ difficulty) |
-| Kill plane | `E:LIMIT` | Invisible | Kill plane (also removes from heat list, Pipsqueak+ difficulty) |
-
-**Note:** Neon also creates player light objects (SceneObject) that follow each player.
-
-### Glass (LevelGlass)
-
-No level-specific collision events. Level init marks all balls with a flag (likely glass-related rendering). Only global events.
-
-### Master (Level10)
+### Master (level10)
 
 | Object/Event | Name | Type | Effect |
 |---|---|---|---|
 | Bumper | `N:BUMPER1`–`N:BUMPER4` | Visible | Bounces ball. Numbered 1–4 (fewer than Beginner/Toob). |
-| Tar bubble | `TarBubble` | Ref point | Tar bubble entity (same as Dizzy) |
+| Tar bubble | `TarBubble` | Ref point | Tar bubble entity |
 
-**Note:** Master also removes rotators on Pipsqueak difficulty and has special logic for `TarBubble` objects.
+Master also removes rotators on easy difficulty.
 
-### Impossible (LevelImpossible)
+### Impossible (levelimpossible)
 
 | Object/Event | Name | Type | Effect |
 |---|---|---|---|
@@ -219,33 +278,44 @@ No level-specific collision events. Level init marks all balls with a flag (like
 | On gear | `N:ONGEAR` | Visible | Collision with gear surface |
 | Gear | `GEAR` | Ref point | Regular gear entity |
 
-**Ref points used:** `ROTATER`, `ROTATOR`, `PENDULUM`, `LOOPER`, `BIGGEAR`, `GEAR`
+Ref points: `ROTATER`, `ROTATOR`, `PENDULUM`, `LOOPER`, `BIGGEAR`, `GEAR`
 
 ## Arena Levels
 
-Arena levels use a shared collision handler (`HandleArenaCollisionEvents`) plus their own init functions. Arena-specific objects:
+All arenas share a common collision handler that supports these events on every arena:
 
-| Arena | Objects Supported |
+| Object/Event | Name | Type | Effect |
+|---|---|---|---|
+| Spinner | `N:SPINNER` | Visible | Adds ball to spinner rotator |
+| Bumper | `N:BUMPER1`+ | Visible | Bounces ball (only on Arena-Beginner and Arena-Toob which collect them) |
+| Launch | `E:LAUNCH` | Invisible | Launches ball to `LAUNCHPOINT` position, creates score particles |
+| Bonk hammer | `E:CALLHAMMER` | Invisible | Summons Bonk popup |
+| Hammer chase | `E:HAMMERCHASE` | Invisible | Starts hammer chase |
+| Catapult | `E:CATAPULTBOTTOM` | Invisible | Launches ball via catapult |
+
+### Arena-specific objects (from init functions):
+
+| Arena | Extra Objects |
 |---|---|
-| Arena-WarmUp | No special objects |
-| Arena-Beginner | Bumpers (`N:BUMPER1`+) |
-| Arena-Intermediate | No special objects |
-| Arena-Dizzy | No special objects |
-| Arena-Tower | No special objects |
-| Arena-Expert | No special objects |
-| Arena-Odd | No special objects |
-| Arena-Toob | Bumpers (`N:BUMPER1`+) |
-| Arena-Up | No special objects |
-| Arena-Sky | No special objects |
-| Arena-Wobbly | No special objects |
-| Arena-Master | No special objects |
-| Arena-Glass | No special objects |
-| Arena-Impossible | No special objects |
-| Arena-Neon | No special objects |
+| Arena-WarmUp | None |
+| Arena-Beginner | Bumpers (`N:BUMPER1`–`N:BUMPER4`) |
+| Arena-Intermediate | None |
+| Arena-Dizzy | Swirl mesh (loads `Level3-Swirl`) |
+| Arena-Tower | None (but shared handler supports catapult) |
+| Arena-Expert | None (but shared handler supports Bonk hammer) |
+| Arena-Odd | None (but shared handler supports launch) |
+| Arena-Toob | Bumpers (`N:BUMPER1`–`N:BUMPER5`) |
+| Arena-Up | None |
+| Arena-Sky | Pillars (`PILLAR`) |
+| Arena-Wobbly | None |
+| Arena-Master | None |
+| Arena-Glass | None |
+| Arena-Impossible | None |
+| Arena-Neon | Player light objects |
+
+Note: The shared arena collision handler supports Bonk hammer, catapult, and launch events on ALL arenas — even if the arena's init function doesn't explicitly set up those objects. If the ref points exist in the MESHWORLD file, the collision events will fire.
 
 ## Level File Names
-
-Use these names when replacing level files in the Hamsterball `levels/` folder:
 
 | Race | File Name |
 |---|---|
@@ -254,15 +324,15 @@ Use these names when replacing level files in the Hamsterball `levels/` folder:
 | Intermediate | `level2` |
 | Dizzy | `level3` |
 | Tower | `level4` |
+| Up | `levelup` |
+| Neon | `leveldark` |
 | Expert | `level5` |
 | Odd | `level6` |
 | Wobbly | `level7` |
 | Toob | `level8` |
+| Glass | `levelglass` |
 | Sky | `level9` |
 | Master | `level10` |
-| Neon | `leveldark` |
-| Glass | `levelglass` |
-| Up | `levelup` |
 | Impossible | `levelimpossible` |
 
 ## Summary Table
@@ -274,14 +344,14 @@ Quick reference for which objects work on which levels:
 | BadBall (8-ball) | All levels |
 | MouseTrap | All levels |
 | Bumper | Beginner, Toob, Master, Arena-Beginner, Arena-Toob |
-| Swirl | Dizzy |
+| Swirl | Dizzy, Arena-Dizzy |
 | TarBubble | Dizzy, Master |
 | Tipper | Dizzy |
-| Catapult | Tower |
+| Catapult | Tower, all arenas |
 | Trapdoor | Tower |
 | Mace | Tower |
 | Turret | Tower |
-| Bonk (Hammer) | Expert |
+| Bonk (Hammer) | Expert, all arenas |
 | Sawblade | Beginner, Expert |
 | Judge | Expert |
 | Bell | Expert |
@@ -293,7 +363,7 @@ Quick reference for which objects work on which levels:
 | SpeedCylinder | Up |
 | TimeButton | Up |
 | Magnifying glass | Sky |
-| Pillar | Sky |
+| Pillar | Sky, Arena-Sky |
 | Cloudscape | Sky |
 | Rotator | Impossible |
 | Pendulum | Impossible, Neon (heat system) |
@@ -302,7 +372,8 @@ Quick reference for which objects work on which levels:
 | Gravity change | Odd |
 | Shrink/Grow | Odd |
 | Pipe random | Odd |
-| Launch points | Odd |
+| Launch points | Odd, all arenas |
 | ChromShadow | Odd |
 | Pegs system | Neon |
 | Glass ball flag | Glass |
+| Spinner | All arenas |

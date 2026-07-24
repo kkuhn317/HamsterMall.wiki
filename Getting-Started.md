@@ -20,7 +20,7 @@ This guide covers two workflows: creating a **new level from scratch** and **edi
 
 Key rules for geometry:
 - **Keep floors and walls as separate mesh objects.** The game's collision system expects each platform to be its own mesh.
-- **Name your objects** according to what they should do in-game. See [Level Making Guide](Level-Making-Guide) and [Event Reference](Event-Reference) for naming conventions.
+- **Name your objects** according to what they should do in-game. See [Level Making Guide](Level-Making-Guide) and [Event & Object Reference](Level-Objects-Reference) for naming conventions.
 - **Check your normals** — enable **Viewport Overlays > Geometry > Face Orientation**. Blue = outside, Red = inside. If red faces are visible from outside, select all and press **Shift+N**.
 
 ### Step 2: Add Required Elements
@@ -106,7 +106,7 @@ Which events work (bumpers, badballs, etc.) depends on the level slot you replac
 - **Badballs (8-balls)**: Work on all levels
 - **Mouse traps**: Work on all levels
 
-If an event doesn't work, try replacing a different level slot. See [Event Reference](Event-Reference) for details.
+If an event doesn't work, try replacing a different level slot. See [Event & Object Reference](Level-Objects-Reference) for details.
 
 ---
 

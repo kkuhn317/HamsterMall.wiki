@@ -47,7 +47,7 @@ Common issues and fixes when using HamsterMall.
 
 **Cause:** BadBalls (8-balls) and MouseTraps work on all levels — they are spawned by `Board_Setup` regardless of which level slot you use. If they don't appear, make sure you placed the ref points (`BADBALL`, `MOUSETRAP`) in the RefPoints hierarchy of your glTF file.
 
-Bumpers (`N:BUMPER1`) are level-specific — they only work on certain levels. See the [Event Reference](Event-Reference) for which levels support bumpers.
+Bumpers (`N:BUMPER1`) are level-specific — they only work on certain levels. See the [Event & Object Reference](Level-Objects-Reference) for which levels support bumpers.
 
 Other level-specific objects (Bonk hammer, magnifying glass, block dawgs, vacuums, etc.) are spawned by the level's init function. See the [Level Objects Reference](Level-Objects-Reference) for a complete list of which objects appear on which levels.
 
