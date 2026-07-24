@@ -2,6 +2,10 @@
 
 HamsterMall is a tool for converting between Hamsterball's binary `.MESHWORLD` level files and the standard glTF format (`.glb`/`.gltf`), allowing you to edit levels in Blender.
 
+## NOTICE
+
+This wiki was largely written by Hamsterbot, an AI. There are likely some things wrong in this documentation, and over time I will try to fix them. If you have any issues, you can ask questions in the Hamsterball discord server here: https://discord.gg/hpsd4FX
+
 ## Features
 
 - **Extract** `.MESHWORLD` files to glTF for editing in Blender
