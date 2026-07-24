@@ -4,7 +4,7 @@ How to build levels for Hamsterball using Blender and HamsterMall. This guide co
 
 Based on the original Raptisoft wiki tutorial, updated for the HamsterMall workflow.
 
-This guide assumes you have a basic understanding of Blender. If you are new to Blender, here is a good tutorial series: https://www.youtube.com/watch?v=nIoXOplUvAw
+This guide assumes you have a basic understanding of Blender. If you are new to Blender, here is a good tutorial series: https://www.youtube.com/playlist?list=PLjEaoINr3zgGUwGwXlj9kBe7TrVWNjkyv
 
 ## Creating a New Level
 
