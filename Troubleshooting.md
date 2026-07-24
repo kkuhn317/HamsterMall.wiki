@@ -9,6 +9,7 @@ Common issues and fixes when using HamsterMall.
 **Causes:**
 1. **Did not delete the `.cached` file** - The game caches level data. If you replace a `.MESHWORLD` file, delete the corresponding `.cached` file (e.g. `Level3.cached`).
 2. **Not running as administrator** - If the game is installed in `Program Files`, it needs admin access to read files. Right-click `Hamsterball.exe` > Run as administrator.
+3. **Level has too many triangles** - There is a hard limit on how many triangles your level can have. The limit is about 21845. If you are near or over the limit, try lowering the tri count of your level.
 
 ## Wrong textures in-game
 
