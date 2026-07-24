@@ -102,7 +102,7 @@ Without a camera path, the camera follows the player from behind (like 2-player 
 
 Which events work (bumpers, badballs, etc.) depends on the level slot you replace. Each level has its own collision handler that only checks for specific events. For example:
 
-- **Bumpers** (`N:BUMPER1`): Work on Beginner, Intermediate, Master, Arena-Beginner, and Arena-Toob
+- **Bumpers** (`N:BUMPER1`): Work on Beginner, Toob, Master, Arena-Beginner, and Arena-Toob
 - **Badballs (8-balls)**: Work on all levels
 - **Mouse traps**: Work on all levels
 

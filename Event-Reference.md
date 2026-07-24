@@ -76,7 +76,7 @@ These events depend on which level slot you replace. Each level has its own coll
 
 | Name | Effect | Works on |
 |---|---|---|
-| `N:BUMPER1` | Bumper — bounces the ball away | Beginner (LevelCascade), Intermediate (Level2), Master (Level10), Arena-Beginner, Arena-Toob |
+| `N:BUMPER1` | Bumper — bounces the ball away | Beginner (LevelCascade), Toob (Level8), Master (Level10), Arena-Beginner, Arena-Toob |
 
 **Bumper numbering:** Use `N:BUMPER1`, `N:BUMPER2`, etc. The maximum number depends on the level's original bumper count. `N:BUMPER1` is always safe.
 
