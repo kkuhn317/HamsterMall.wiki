@@ -25,7 +25,32 @@ The easiest way to start a new level is to extract an existing level first:
 
 This gives you correct scene metadata, lighting, and camera path setup without having to set them up manually.
 
+### Starting from a Marble Race Export
+
+You can also use **Marble Race** (a separate game by Raptisoft) to design your basic terrain:
+
+1. Build terrain in Marble Race's level editor
+2. Use the level settings menu **Export** button to get a `.gltf` file
+3. Import the `.gltf` into Blender
+4. Add start points, goals, kill planes, events, and other details
+5. Export back to MESHWORLD using HamsterMall
+
+This is a popular method for quickly creating the ground layout.
+
 ## Platforms and Walls
+
+The easiest way to make the basic ground and platform structures is to use **Marble Race**, a separate game by Raptisoft. Marble Race has a level editor that lets you design terrain visually, and its level settings menu has an **Export** button that gives you both a `.MESHWORLD` file and a `.gltf` file. Many level makers use this method to quickly create the ground layout, then import the result into Blender to add details, events, and special objects.
+
+### Using the Marble Race Export
+
+1. Build your terrain in Marble Race's level editor
+2. Open the level settings menu and click **Export**
+3. You'll get a `.MESHWORLD` file and a `.gltf` file
+4. Import the `.gltf` into Blender to continue editing (or load the `.MESHWORLD` directly into HamsterMall to extract)
+
+### Manual Platform Creation
+
+If you do not own Marble Race or want to build everything in Blender:
 
 - **Floors**: Any mesh object will work. The ball rolls on top of it.
 - **Walls**: Name the mesh object `S:WALLS(NOSHADOW)` to mark it as a wall that doesn't cast shadows. The `S:` prefix tells the game to render it as a solid mesh, and `(NOSHADOW)` disables shadow casting for performance.
