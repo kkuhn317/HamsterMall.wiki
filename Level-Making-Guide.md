@@ -27,7 +27,7 @@ This gives you correct scene metadata, lighting, and camera path setup without h
 
 ### Starting from a Marble Race Export
 
-You can also use **Marble Race** (a separate game by Raptisoft) to design your basic terrain:
+You can also use [Marble Race](https://store.steampowered.com/app/851640/Marble_Race/) (a game by Elastic Sea) to design your basic terrain:
 
 1. Build terrain in Marble Race's level editor
 2. Use the level settings menu **Export** button to get a `.gltf` file
@@ -39,7 +39,7 @@ This is a popular method for quickly creating the ground layout.
 
 ## Platforms and Walls
 
-The easiest way to make the basic ground and platform structures is to use **Marble Race**, a separate game by Raptisoft. Marble Race has a level editor that lets you design terrain visually, and its level settings menu has an **Export** button that gives you both a `.MESHWORLD` file and a `.gltf` file. Many level makers use this method to quickly create the ground layout, then import the result into Blender to add details, events, and special objects.
+The easiest way to make the basic ground and platform structures is to use [Marble Race](https://store.steampowered.com/app/851640/Marble_Race/), a game by Elastic Sea. Marble Race has a level editor that lets you design terrain visually, and its level settings menu has an **Export** button that gives you both a `.MESHWORLD` file and a `.gltf` file. Many level makers use this method to quickly create the ground layout, then import the result into Blender to add details, events, and special objects.
 
 ### Using the Marble Race Export
 
