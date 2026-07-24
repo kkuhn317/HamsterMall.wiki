@@ -43,14 +43,13 @@ Common issues and fixes when using HamsterMall.
 
 ## Special objects not spawning
 
-**Symptom:** BADBALL, MOUSETRAP, or other special objects don't appear in the level.
+**Symptom:** BADBALL, MOUSETRAP, BUMPER, or other special objects don't appear in the level.
 
-**Cause:** Some objects are level-specific. The game's collision handler and entity spawning code is per-level - it only checks for objects that exist in the original level file.
+**Cause:** BadBalls (8-balls) and MouseTraps work on all levels — they are spawned by `Board_Setup` regardless of which level slot you use. If they don't appear, make sure you placed the ref points (`BADBALL`, `MOUSETRAP`) in the RefPoints hierarchy of your glTF file.
 
-**Fix:** Try replacing a level that originally contained the object you want. For example:
-- Bumpers: Replace Beginner Race (LevelCascade) or Toob (Level8)
-- Badballs: Replace Dizzy (Level3) or Impossible (LevelImpossible)
-- Mouse traps: Replace Tower (Level4) or Expert (Level5)
+Bumpers (`N:BUMPER1`) are level-specific — they only work on certain levels. See the [Event Reference](Event-Reference) for which levels support bumpers.
+
+Other level-specific objects (Bonk hammer, magnifying glass, block dawgs, vacuums, etc.) are spawned by the level's init function. See the [Level Objects Reference](Level-Objects-Reference) for a complete list of which objects appear on which levels.
 
 ## Camera not working correctly
 
