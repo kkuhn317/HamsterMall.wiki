@@ -1,19 +1,31 @@
 # Level Making Guide
 
+How to build levels for Hamsterball using Blender and HamsterMall. This guide covers both creating new levels from scratch and editing existing ones.
+
 Based on the original Raptisoft wiki tutorial, updated for the HamsterMall workflow.
 
 This guide assumes you have a basic understanding of Blender. If you are new to Blender, here is a good tutorial series: https://www.youtube.com/watch?v=nIoXOplUvAw
 
-## Basic Steps
+## Creating a New Level
 
-1. Extract an existing level using HamsterMall (see [Getting Started](Getting-Started))
-2. Open the exported glTF file in Blender
-3. Make your edits (platforms, walls, special objects, etc.)
-4. Export back to glTF and convert to MESHWORLD using HamsterMall
+### Starting from Scratch
+
+1. Open Blender with a new scene
+2. Delete the default cube, camera, and light
+3. Start building your level geometry
+
+### Starting from a Template
+
+The easiest way to start a new level is to extract an existing level first:
+
+1. Extract any level using HamsterMall (see [Getting Started](Getting-Started))
+2. Open the exported GLB in Blender
+3. Delete all the geometry but keep the **SceneMetadata** node, lights, and camera path structure
+4. Build your new level in the same file
+
+This gives you correct scene metadata, lighting, and camera path setup without having to set them up manually.
 
 ## Platforms and Walls
-
-The easiest way to make platforms is to create separate mesh objects for floors and walls.
 
 - **Floors**: Any mesh object will work. The ball rolls on top of it.
 - **Walls**: Name the mesh object `S:WALLS(NOSHADOW)` to mark it as a wall that doesn't cast shadows. The `S:` prefix tells the game to render it as a solid mesh, and `(NOSHADOW)` disables shadow casting for performance.
@@ -51,13 +63,29 @@ These can be appended to any name in parentheses:
 
 When you duplicate objects in Blender, it appends `.001`, `.002`, etc. to the name. HamsterMall automatically strips these suffixes during export, so `E:LIMIT.001` becomes `E:LIMIT` in the MESHWORLD file. This is important because the game uses exact string matching for event names.
 
-## Adding the Start, Goal, and Checkpoints
+## Required Level Elements
 
-These are added as **empty objects** (Add > Empty > Plain Axes) in the RefPoints hierarchy.
+Every playable level needs these elements:
 
-- **Start**: Place an empty named `START1-1` at the start location. For multiplayer, use `START2-1`, `START3-1`, `START4-1`.
-- **Goal**: Name a mesh object `N:GOAL` on your goal platform. The ball triggers the goal when it touches this mesh.
-- **Checkpoints**: Add empty objects named `SAFESPOT` where you want the ball to respawn if it falls or breaks.
+### Start Point
+
+Add an Empty (Shift+A > Empty > Plain Axes) and name it `START1-1`. Place it where the ball should begin.
+
+For multiplayer levels: `START2-1`, `START3-1`, `START4-1` for players 2–4.
+
+### Goal
+
+Create a mesh platform for the goal area. Name the mesh object `N:GOAL`. The ball triggers the goal when it touches this mesh.
+
+### Kill Planes
+
+Add mesh planes below the level to catch balls that fall off. Name them `E:LIMIT`. When the ball touches this mesh, it respawns at the last checkpoint.
+
+**Important:** For `E:` event planes, the normal (blue side in Blender's Face Orientation overlay) must face the direction the ball will approach from. For kill planes below the level, the blue side should face UP.
+
+### Safe Spots (Checkpoints)
+
+Add Empty objects named `SAFESPOT` where you want the ball to respawn. The ball returns to the last safe spot it touched when it hits a kill plane.
 
 ## Adding Special Objects
 
@@ -67,27 +95,27 @@ See the [Event Reference](Event-Reference) for a complete list of special object
 
 Add a mesh object and name it according to the event you want:
 
-- `N:GOAL` - Goal trigger
-- `N:WATER` - Water (slows the ball)
-- `N:TARPIT` - Tar pit (stops the ball)
-- `N:NOCONTROL` - Removes player control
-- `N:BUMPER1` - Bumper (bounces the ball). Must use numbered name. Available bumper count depends on the level.
+- `N:GOAL` — Goal trigger
+- `N:WATER` — Water (slows the ball)
+- `N:TARPIT` — Tar pit (stops the ball)
+- `N:NOCONTROL` — Removes player control
+- `N:BUMPER1` — Bumper (bounces the ball). Must use numbered name. Available bumper count depends on the level slot you replace.
 
 ### Plane-based events (invisible triggers):
 
-Add a mesh > Plane and name it with an `E:` prefix:
+Add a mesh plane and name it with an `E:` prefix:
 
-- `E:LIMIT` - Kill plane (respawns the ball at last checkpoint)
-- `E:JUMP` - Jump pad (launches the ball upward)
-- `E:BREAK` - Breaks the ball
-- `E:DROPIN` - Drop-in sound trigger
-- `E:PIPEBONK` - Pipe bonk sound trigger
-- `E:POPOUT` - Pop-out sound trigger
-- `E:ZOOP` - Zoop sound trigger
-- `E:NODIZZY` - Grants temporary dizzy immunity (use XML tags for TIME parameter)
-- `E:ACTION` - Custom action trigger (use XML tags for SCORE, ONCE parameters)
-- `E:TRAJECTORY` - Trajectory modifier (use XML tags for X, Y, Z parameters)
-- `E:SAFESWITCH` - Switches the ball to a safe state
+- `E:LIMIT` — Kill plane (respawns ball at last checkpoint)
+- `E:JUMP` — Jump pad (launches ball upward)
+- `E:BREAK` — Breaks the ball
+- `E:DROPIN` — Drop-in sound trigger
+- `E:PIPEBONK` — Pipe bonk sound trigger
+- `E:POPOUT` — Pop-out sound trigger
+- `E:ZOOP` — Zoop sound trigger
+- `E:NODIZZY` — Grants temporary dizzy immunity (use XML tags: `<TIME>2000</TIME>`)
+- `E:ACTION` — Custom action trigger (use XML tags: `<SCORE>500</SCORE>`, `<ONCE>TRUE</ONCE>`)
+- `E:TRAJECTORY` — Trajectory modifier (use XML tags: `<X>1.0</X> <Y>0.0</Y> <Z>0.5</Z>`)
+- `E:SAFESWITCH` — Switches ball to safe state
 
 ### Plane orientation
 
@@ -105,7 +133,7 @@ Adding a camera path is optional. If you do not add one, the camera follows the 
 ### Method 1: Bezier Curve
 
 1. Create a Bezier curve object
-2. Shape it to match the camera path (keep it horizontal - do not make it go up or down)
+2. Shape it to match the camera path (keep it horizontal — do not make it go up or down)
 3. In Object mode, convert it to a mesh: **Object > Convert > Mesh**
 4. In Edit mode, select all vertices and press **F** to make a solid face
 5. Tilt the mesh so the highest points are near the start of the level and the lowest points are near the end
@@ -113,16 +141,16 @@ Adding a camera path is optional. If you do not add one, the camera follows the 
 
 ### Method 2: Individual Points
 
-1. Add an empty object (Add > Empty > Plain Axes)
+1. Add an Empty object (Shift+A > Empty > Plain Axes)
 2. Rename it to `C:CameraLocus`
-3. Create additional empty objects as children of CameraLocus
+3. Create additional Empty objects as children of CameraLocus
 4. Place these objects where you want the camera path points
 5. Name them `01`, `02`, `03`, etc. in order
-6. The vertical position does not matter - only X and Z position
+6. The vertical position does not matter — only X and Z position are used
 
 ## Adding Ref Points (Entities)
 
-Ref points are empty objects that spawn game entities. They are stored in the `RefPoints` hierarchy in the glTF file.
+Ref points are empty objects that spawn game entities. They appear in the `RefPoints` hierarchy in the glTF file.
 
 Common ref points:
 
@@ -130,9 +158,9 @@ Common ref points:
 |---|---|
 | `START1-1` | Player 1 start position |
 | `SAFESPOT` | Respawn checkpoint |
-| `BADBALL` | Enemy ball. Optional params: `<CHASE>1</CHASE>`, `<HOME>x y z</HOME>`, `<SIZE>float</SIZE>`, `<SPINDISTANCE>float</SPINDISTANCE>` |
+| `BADBALL` | Enemy ball. Optional: `<CHASE>1</CHASE>`, `<HOME>x y z</HOME>`, `<SIZE>float</SIZE>`, `<SPINDISTANCE>float</SPINDISTANCE>` |
 | `MOUSETRAP` | Mouse trap obstacle |
-| `FLAG01` through `FLAG18` | Decorative flags |
+| `FLAG01`–`FLAG18` | Decorative flags |
 | `BRIDGE` | Bridge object |
 | `SMALLFLAG` | Small decorative flag |
 | `SECRET` | Secret area trigger |
@@ -146,12 +174,32 @@ Ref points can have material properties (ambient, diffuse, specular, emissive, p
 
 See the [Material Properties](Material-Properties) page for details on how MESHWORLD materials map to Blender's material system.
 
+In short:
+- **Base Color** = diffuse color
+- **Metallic** = specular strength (0 = no specular, 1 = full)
+- **Roughness** = inverse of shine (0 = very shiny, 1 = dull)
+- **Emissive** = emissive color (glowing parts)
+- Attach texture images to the Base Color input
+
+## Scene Metadata
+
+For new levels, you need to set up scene metadata. The easiest way is to extract an existing level and reuse its `SceneMetadata` node. Alternatively, create an Empty named `SceneMetadata` and add these Custom Properties:
+
+| Property | Type | Description |
+|---|---|---|
+| `backgroundColor` | Array [R, G, B] | Background/fog color |
+| `ambientColor` | Array [R, G, B] | Ambient light color |
+| `rootBoundMin` | Array [X, Y, Z] | Minimum bounds of the level |
+| `rootBoundMax` | Array [X, Y, Z] | Maximum bounds of the level |
+
+If you skip this, HamsterMall uses default colors from the Create MESHWORLD tab and very large bounding boxes.
+
 ## Exporting
 
 1. In Blender, export as glTF 2.0 (.glb or .gltf)
 2. Open HamsterMall and go to the **Create MESHWORLD** tab
 3. Load your glTF file and export to MESHWORLD
-4. Copy the MESHWORLD file to your Hamsterball levels folder
+4. Copy the MESHWORLD file to your Hamsterball levels folder (see [Getting Started](Getting-Started) for level file names)
 5. **Delete any `.cached` file** for that level
 6. Run the game as administrator
 
