@@ -55,9 +55,9 @@ If you do not own Marble Race or want to build everything in Blender:
 - **Floors**: Any mesh object will work. The ball rolls on top of it.
 - **Walls**: Name the mesh object `WALLS(NOSHADOW)`. The `(NOSHADOW)` modifier disables shadow casting for performance.
 
-### Important: Keep floors and walls as separate objects
+### Important: Stay below the triangle limit!
 
-If you combine floors and walls into a single mesh, the game's collision system may not work correctly. Each platform should be its own mesh object.
+There is a hard limit of around 21845 triangles (sometimes you can go a little over this). If you go over the limit, the game will crash when trying to load the level.
 
 ## Naming Objects
 
