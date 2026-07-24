@@ -6,9 +6,9 @@ Common issues and fixes when using HamsterMall.
 
 **Symptom:** `E:LIMIT`, `E:JUMP`, or other event triggers don't fire in-game.
 
-**Cause:** The game uses exact string matching for event names. If the meshbuffer name is `E:LIMIT.001` instead of `E:LIMIT`, it won't match.
+**Cause:** The game uses exact string matching for event names. If Blender named the object `E:LIMIT.001` (from duplicating), it won't match `E:LIMIT`.
 
-**Fix:** HamsterMall automatically strips Blender's `.001`, `.002` suffixes during export. Make sure you are using the latest version. If the issue persists, check the meshbuffer name in the exported MESHWORLD file.
+**Fix:** HamsterMall automatically strips Blender's `.001`, `.002` suffixes during export. Make sure you are using the latest version. If the issue persists, check the object name in Blender.
 
 ## Game crashes on startup
 
@@ -73,17 +73,7 @@ Other level-specific objects (Bonk hammer, magnifying glass, block dawgs, vacuum
 
 **Symptom:** When extracting as GLTF (not GLB), the texture files in the output folder have names like `Dizzy_0.png` instead of `checker1.png`.
 
-**Cause:** This is a known SharpGLTF limitation. When saving as GLTF, the library names satellite image files using the model name + index, ignoring the image's Name property.
-
-**Fix:** This does not affect round-trip - the image names inside the GLTF JSON are correct, and the exporter reads from there. To avoid the issue entirely, use **Embed Textures** (GLB) mode.
-
-## Large level files
-
-**Symptom:** Exported MESHWORLD file is very large.
-
-**Cause:** All meshes use the root bounding box instead of per-mesh bounding boxes. The file itself is not larger, but the game may render everything (no culling).
-
-**Status:** This is a known limitation. The files work correctly, just with potentially lower performance on very large levels.
+**Fix:** This doesn't affect round-trip — use **Embed Textures** (GLB) mode to avoid the issue entirely.
 
 ## Report Issues
 

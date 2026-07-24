@@ -103,13 +103,13 @@ Some events support inline XML tags for parameters. These are added directly to 
 
 Format: `EVENTNAME <TAGNAME>value</TAGNAME> <TAGNAME2>value2</TAGNAME2>`
 
-The entire string (including tags) is stored as the meshbuffer name in the MESHWORLD file. HamsterMall preserves it through the glTF round-trip.
+The entire string (including tags) is stored as the object name in the MESHWORLD file. HamsterMall preserves it through the round-trip.
 
 ## Level-Specific Objects
 
 The game has two types of level-specific code:
 
-1. **Level init functions** — Run when a level loads. They scan the MESHWORLD ref points and meshbuffer names for specific object names, then create game entities from them.
+1. **Level init functions** — Run when a level loads. They scan the MESHWORLD ref points and object names for specific object names, then create game entities from them.
 2. **Per-level collision handlers** — Each level has its own collision dispatch that checks for specific event names before the global handler.
 
 This means: **if you replace a level file, you get that level's object support.** A vacuum object placed in the Beginner Race won't work because Beginner's init function doesn't look for `VAC-IN`.

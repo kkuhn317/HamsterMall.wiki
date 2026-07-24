@@ -61,7 +61,7 @@ If you combine floors and walls into a single mesh, the game's collision system 
 
 ## Naming Objects
 
-Object names in Blender become meshbuffer names in the MESHWORLD file. The game uses these names to determine rendering and collision behavior.
+Object names in Blender become object names in the MESHWORLD file. The game uses these names to determine rendering and collision behavior.
 
 ### Name Prefixes
 

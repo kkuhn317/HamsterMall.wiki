@@ -1,20 +1,20 @@
 # Texture Guide
 
-How textures work in MESHWORLD files and how they round-trip through Blender via glTF.
+How to use textures in your Hamsterball levels.
 
-## MESHWORLD Texture Format
+## Adding a Texture to a Surface
 
-In a MESHWORLD file, each material entry has:
+1. In Blender, select your mesh object
+2. Go to the **Material Properties** tab
+3. Click **New** if the material doesn't exist yet
+4. Under **Principled BSDF**, click the dot next to **Base Color**
+5. Select **Image Texture**
+6. Click **Open** and select your texture image
+7. The image filename will be used as the texture name in-game
 
-1. A 72-byte material block (ambient, diffuse, specular, emissive colors + shine + hasReflection)
-2. A 4-byte `hasTexture` flag
-3. If `hasTexture=1`: a null-terminated string with the texture filename (e.g. `checker1.png`)
+## Where Textures Live
 
-The game reads the filename, strips the extension, prepends `textures\`, and tries `.bmp`, `.png`, `.tga` in that order.
-
-### Texture File Locations
-
-Textures are stored in the `Textures` folder inside the Hamsterball install directory:
+The game loads textures from the `Textures` folder in your Hamsterball install directory:
 
 ```
 Hamsterball/
@@ -23,60 +23,21 @@ Hamsterball/
   Textures/
     checker1.png
     BlueChecker.bmp
-    ...
 ```
 
-### Supported Formats
+Your texture file must exist in this folder for the game to find it. When exporting, HamsterMall writes textures to a `textures` folder next to your MESHWORLD file — you'll need to copy them to the game's `Textures` folder.
 
-- `.png` - Most common
-- `.bmp` - Used for checker textures (BlueChecker, GreenChecker, etc.)
-- `.tga` - Less common, supported but rarely used
+## Supported Texture Formats
 
-### D3D8 Texture Loading
+- `.png` — Most common, recommended for new textures
+- `.bmp` — Used for checker textures (BlueChecker, GreenChecker, etc.)
+- `.tga` — Supported but rarely used
 
-The game uses `D3DXCreateTextureFromFileEx` with:
-- Up to 20 mip levels
-- Format detection: A8R8G8B8, A4R4G4B4, A1R5G5B5 → alpha enabled
-- Other formats → alpha disabled
+HamsterMall converts BMP and TGA to PNG during extraction (Blender only supports PNG/JPEG). The original filename is preserved so the game still finds the right file.
 
-## glTF Texture Handling
+## Checker Textures
 
-HamsterMall uses the standard glTF texture pipeline for textures:
-
-```
-MESHWORLD material (hasTexture=1, filename="checker1.png")
-    ↓ Extract
-glTF Material → BaseColor channel → Image (name="checker1")
-    ↓ Blender import
-Image data block (filepath retained)
-    ↓ Blender export
-glTF image (name="checker1")
-    ↓ Export to MESHWORLD
-hasTexture=1, filename="checker1.png"
-```
-
-### Embedded vs External Textures
-
-HamsterMall has an **Embed Textures** checkbox on the Extract tab:
-
-- **Checked (GLB)**: Textures are embedded in the GLB file. Image names are preserved inside the GLB and visible in Blender. This is recommended for most users.
-- **Unchecked (GLTF)**: Textures are saved as separate satellite files. The image names are preserved in the GLTF JSON, but the satellite files on disk may have auto-generated names (a known SharpGLTF limitation). The exporter reads image names from the GLTF JSON, not from disk filenames, so round-trip still works correctly.
-
-### Non-PNG Textures
-
-When extracting, if a texture is a `.bmp` or `.tga` file, HamsterMall converts it to PNG in memory (since glTF only supports PNG/JPEG). The original filename is preserved as the glTF image name.
-
-### Texture Filename Round-Trip
-
-1. MESHWORLD has `checker1.png` → glTF image name = `checker1`
-2. Blender shows image with name `checker1`
-3. On export, HamsterMall reads `texture.PrimaryImage.Name` → `checker1`
-4. Appends `.png` (or `.bmp` for known checker textures) → `checker1.png`
-5. Writes to MESHWORLD as the texture filename
-
-### Checker Texture Names
-
-These textures use `.bmp` extension and are automatically detected by the exporter:
+These textures use the `.bmp` extension and are automatically detected by HamsterMall:
 
 - BlueChecker
 - BrightGreenChecker
@@ -86,41 +47,23 @@ These textures use `.bmp` extension and are automatically detected by the export
 - PurpleChecker
 - RedChecker
 
-All other textures default to `.png` extension.
+All other textures default to `.png` extension when exported.
 
 ## UV Coordinates
 
-MESHWORLD uses standard UV coordinates. The game's V convention has V=0 at the top of the texture (standard D3D). HamsterMall preserves UVs as-is through the glTF round-trip.
+UV coordinates work the same as any Blender project. UV values greater than 1.0 cause texture repetition (tiling).
 
-### UV Tiling
+To control texture scale: edit UVs in Blender's UV Editor. Larger UV islands = more texture repetition, smaller UV islands = stretched texture.
 
-UV values greater than 1.0 cause texture repetition. Standard tile scale is approximately 90 world units per UV unit. To increase texture repetition, scale UVs beyond 1.0 in Blender's UV editor.
+## Embedded vs External Textures
 
-## Exporter Texture Writing
+HamsterMall has an **Embed Textures** checkbox on the Extract tab:
 
-When exporting from glTF to MESHWORLD, the exporter:
+- **Checked (GLB)**: Textures are embedded in the GLB file. Everything is in one file. **Recommended.**
+- **Unchecked (GLTF)**: Textures are saved as separate files. The filenames on disk may look wrong (e.g. `Dizzy_0.png` instead of `checker1.png`) — this is a known limitation. The round-trip still works correctly because HamsterMall reads texture names from the file metadata, not from disk filenames.
 
-1. Collects all unique textures from mesh primitives' BaseColor channels
-2. Writes them as PNG files to a `textures` folder next to the output MESHWORLD file
-3. Uses the glTF image name (without extension) as the filename
+## Texture Not Showing In-Game?
 
-The exporter also writes textures for ref points that have attached meshes (FLAG, BRIDGE, SMALLFLAG objects).
-
-## Troubleshooting Textures
-
-### Texture appears white/missing in-game
-
-- Make sure the texture file exists in the game's `Textures` folder
-- Check that the filename in the MESHWORLD file matches exactly (case-insensitive)
-- Delete the `.cached` file after replacing a level
-
-### Texture appears wrong in Blender but correct in-game
-
-- This is normal for non-PNG textures (BMP/TGA are converted to PNG during extraction)
-- The visual difference is only in the editor - the game loads the original file
-
-### GLB satellite files have wrong names
-
-- This is a known SharpGLTF limitation when saving as GLTF (non-embedded)
-- The image names inside the GLTF JSON are correct
-- Use **Embed Textures** (GLB) to avoid this issue entirely
+1. Make sure the texture file exists in the game's `Textures` folder
+2. Delete the `.cached` file in the `levels` folder after replacing a level
+3. Check that the texture filename matches (case-insensitive)
