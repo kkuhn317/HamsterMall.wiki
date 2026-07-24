@@ -63,7 +63,6 @@ These are visible mesh objects that also trigger an event when the ball touches 
 | Name | Effect |
 |---|---|
 | `N:GOAL` | Triggers the goal — finishes the race, records time |
-| `N:WATER` | Water zone — slows the ball down |
 | `N:TARPIT` | Tar pit — stops the ball completely |
 | `N:NOCONTROL` | Removes player control briefly |
 | `N:MOUSETRAP` | Triggers a mouse trap |
@@ -93,7 +92,9 @@ These are empty objects placed in the scene to spawn game entities. They are NOT
 | `START2-1` | Player 2 start position |
 | `START3-1` | Player 3 start position |
 | `START4-1` | Player 4 start position |
+| `START-DEBUG` | Debug start position — in single player, the ball spawns here instead of the normal start. Useful for testing specific sections of a level. |
 | `SAFESPOT` | Respawn checkpoint — ball returns here after hitting a kill plane |
+| `SAFEPOS` | Alternative name for SAFESPOT (both work) |
 | `BADBALL` | Enemy ball. Optional tags: `<CHASE>1</CHASE>`, `<HOME>x y z</HOME>`, `<SIZE>float</SIZE>`, `<SPINDISTANCE>float</SPINDISTANCE>` |
 | `MOUSETRAP` | Mouse trap obstacle |
 | `SECRET` | Secret area trigger |

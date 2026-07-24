@@ -121,7 +121,6 @@ See the [Event Reference](Event-Reference) for a complete list of special object
 Add a mesh object and name it according to the event you want:
 
 - `N:GOAL` — Goal trigger
-- `N:WATER` — Water (slows the ball)
 - `N:TARPIT` — Tar pit (stops the ball)
 - `N:NOCONTROL` — Removes player control
 - `N:BUMPER1` — Bumper (bounces the ball). Must use numbered name. Available bumper count depends on the level slot you replace.
