@@ -104,13 +104,15 @@ Create a mesh platform for the goal area. Name the mesh object `N:GOAL`. The bal
 
 ### Kill Planes
 
-Add mesh planes below the level to catch balls that fall off. Name them `E:LIMIT`. When the ball touches this mesh, it respawns at the last checkpoint.
+Add mesh planes below the level to catch balls that fall off. Name them `E:LIMIT`. When the ball touches a kill plane, the ball breaks and respawns at the nearest safe spot (see below).
 
 **Important:** For `E:` event planes, the normal (blue side in Blender's Face Orientation overlay) must face the direction the ball will approach from. For kill planes below the level, the blue side should face UP.
 
 ### Safe Spots (Checkpoints)
 
-Add Empty objects named `SAFESPOT` where you want the ball to respawn. The ball returns to the last safe spot it touched when it hits a kill plane.
+Safe spots are single points (Empty objects), not planes. Name them `SAFESPOT` (or `SAFEPOS`). Place them on platforms where the ball should respawn after breaking or falling off the level.
+
+When the ball hits a kill plane (`E:LIMIT`), it breaks immediately. The camera stops following the ball, so you can see it fall off the screen. The game then finds a safe spot to respawn at — it looks for the nearest one to the ball's last grounded position that is higher than the ball's current position.
 
 ## Adding Special Objects
 
@@ -181,7 +183,7 @@ Common ref points:
 | Name | Description |
 |---|---|
 | `START1-1` | Player 1 start position |
-| `SAFESPOT` | Respawn checkpoint |
+| `SAFESPOT` | Respawn checkpoint — single point where the ball respawns after breaking or falling off |
 | `BADBALL` | Enemy ball. Optional: `<CHASE>1</CHASE>`, `<HOME>x y z</HOME>`, `<SIZE>float</SIZE>`, `<SPINDISTANCE>float</SPINDISTANCE>` |
 | `MOUSETRAP` | Mouse trap obstacle |
 | `FLAG01`–`FLAG18` | Decorative flags |

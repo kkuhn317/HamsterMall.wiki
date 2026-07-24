@@ -35,7 +35,7 @@ These are placed on mesh planes that the ball passes through. The mesh is invisi
 
 | Name | Effect |
 |---|---|
-| `E:LIMIT` | Kill plane — respawns the ball at the last checkpoint |
+| `E:LIMIT` | Kill plane — the ball breaks and respawns at the nearest safe spot |
 | `E:BREAK` | Shatters the ball |
 | `E:JUMP` | Launches the ball upward |
 | `E:DROPIN` | Plays a drop-in sound |
@@ -93,7 +93,7 @@ These are empty objects placed in the scene to spawn game entities. They are NOT
 | `START3-1` | Player 3 start position |
 | `START4-1` | Player 4 start position |
 | `START-DEBUG` | Debug start position — in single player, the ball spawns here instead of the normal start. Useful for testing specific sections of a level. |
-| `SAFESPOT` | Respawn checkpoint — ball returns here after hitting a kill plane |
+| `SAFESPOT` | Respawn checkpoint — single point where the ball respawns after breaking or falling off. The game finds the nearest one to the ball's last grounded position that is higher than the ball. |
 | `SAFEPOS` | Alternative name for SAFESPOT (both work) |
 | `BADBALL` | Enemy ball. Optional tags: `<CHASE>1</CHASE>`, `<HOME>x y z</HOME>`, `<SIZE>float</SIZE>`, `<SPINDISTANCE>float</SPINDISTANCE>` |
 | `MOUSETRAP` | Mouse trap obstacle |

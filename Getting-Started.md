@@ -30,7 +30,7 @@ Every level needs at minimum:
 1. **Start point**: Add an Empty (Shift+A > Empty > Plain Axes), name it `START1-1`, place it where the ball should begin
 2. **Goal**: Create a mesh platform for the goal. Name the mesh `N:GOAL`
 3. **Kill planes**: Add mesh planes below the level. Name them `E:LIMIT`. Flip normals so the blue side faces UP (toward where the ball rolls)
-4. **Safe spots** (optional): Add Empties named `SAFESPOT` at checkpoint locations where the ball should respawn
+4. **Safe spots** (optional but recommended): Add Empties named `SAFESPOT` on platforms where the ball should respawn after breaking or falling off
 
 ### Step 3: Set Up Scene Metadata
 
