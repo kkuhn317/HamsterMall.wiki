@@ -222,7 +222,7 @@ If you skip this, HamsterMall uses default colors from the Create MESHWORLD tab 
 
 ## Exporting
 
-1. In Blender, export as glTF 2.0 (.glb or .gltf)
+1. In Blender, export as glTF 2.0 (.glb or .gltf). Make sure in the Include section, you check "Punctual Lights" and "Custom Properties" (if using them)
 2. Open HamsterMall and go to the **Create MESHWORLD** tab
 3. Load your glTF file and export to MESHWORLD
 4. Copy the MESHWORLD file to your Hamsterball levels folder (see [Getting Started](Getting-Started) for level file names)
