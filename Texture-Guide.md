@@ -31,9 +31,9 @@ Your texture file must exist in this folder for the game to find it. When export
 
 - `.png` — Most common, recommended for new textures
 - `.bmp` — Used for checker textures (BlueChecker, GreenChecker, etc.)
-- `.tga` — Supported but rarely used
+- `.tga` — Not supported (convert to PNG first)
 
-HamsterMall converts BMP and TGA to PNG during extraction (Blender only supports PNG/JPEG). The original filename is preserved so the game still finds the right file.
+HamsterMall converts BMP to PNG during extraction (Blender only supports PNG/JPEG). The original filename is preserved so the game still finds the right file.
 
 ## Checker Textures
 

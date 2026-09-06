@@ -131,7 +131,7 @@ Add a mesh object and name it according to the event you want:
 
 Add a mesh plane and name it with an `E:` prefix:
 
-- `E:LIMIT` — Kill plane (respawns ball at last checkpoint)
+- `E:LIMIT` — Kill plane (ball breaks, respawns at nearest safe spot)
 - `E:JUMP` — Jump pad (launches ball upward)
 - `E:BREAK` — Breaks the ball
 - `E:DROPIN` — Drop-in sound trigger

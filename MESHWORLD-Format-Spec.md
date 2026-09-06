@@ -109,11 +109,9 @@ if subLevelCount >= 1:
 else:
   int32  meshBufferCount
   for each meshbuffer:
-    // Material array is shared across all meshbuffers
-    // (allocated once at meshWorld+0x28, count at meshWorld+0x24)
+    // Materials are stored inline per meshbuffer (no shared array, no index)
 
     string  name            (meshbuffer name, max 256 chars)
-    int32   materialRef     (index into material array)
 
     float32[4] ambient      (material ambient RGBA)
     float32[4] diffuse      (material diffuse RGBA)

@@ -29,7 +29,7 @@ Example: `WALLS(NOSHADOW)` = normal geometry that doesn't cast shadows.
 
 ## Global Collision Events (All Levels)
 
-These are checked by the game's global `DispatchCollisionEvents` and work on every level.
+These work on every level — the game checks for them no matter which level file you replace.
 
 ### E: Events (Invisible Triggers)
 
