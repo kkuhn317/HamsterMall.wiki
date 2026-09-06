@@ -4,63 +4,75 @@ How to set up materials for your Hamsterball levels in Blender.
 
 ## The Basics
 
-Each mesh in your level can have a material. In Blender, this uses the **Principled BSDF** shader. When you export to MESHWORLD, HamsterMall converts the Blender properties back to the game's material format.
+Each surface in your level has a material. In Blender, you edit it with the Principled BSDF shader. When you export to MESHWORLD, HamsterMall converts the Blender settings back to the game's material format.
 
-## Slider Mapping
+For new surfaces you create yourself, there are only 4 settings to care about:
 
-| Blender Slider | Hamsterball Property | How It Works |
-|---|---|---|
-| **Base Color** | Diffuse color | The main color of the surface |
-| **Roughness** | Power (specular sharpness) | Lower roughness = sharper, tighter highlight. Higher roughness = wider, softer highlight |
-| **IOR** | Specular intensity | Higher IOR = brighter, more visible highlight. Lower IOR = dimmer highlight. Range 1.0–5.0 covers all game values |
-| **Emissive** | Not exported | Can be used for preview in Blender, but has no effect in-game |
+| Blender setting | What it does in-game | How to use it |
+| --- | --- | --- |
+| Base Color | Main surface color | Pick any color. Alpha below 1.0 = semi-transparent (see below) |
+| Metallic | Shininess strength | 0 = matte (no highlight). Higher = brighter highlight. Leave at 0 unless you want shine |
+| Roughness | Highlight sharpness (reversed) | 0 = tight sharp dot. 1 = wide soft glow |
+| Emission | Self-glow | Black = no glow. Any color = glowing surface |
 
-### IOR (Specular Intensity)
+## Slider details
 
-The IOR slider controls how bright the specular highlight is. HamsterMall maps it to the game's specular value:
+### Base Color (surface color)
 
-- IOR 1.0 = no specular highlight (game specular 0.0)
-- IOR 3.0 = medium highlight (game specular 0.5)
-- IOR 5.0 = strong highlight (game specular 1.0)
+The main color of the surface. For new surfaces, this also sets the ambient color automatically, so you only need to pick it once.
 
-The useful range is 1.0–5.0. Anything above 5.0 looks similar to 5.0.
+### Metallic (shininess strength)
 
-### Roughness (Specular Sharpness)
+Controls how bright the specular highlight is:
 
-The Roughness slider controls how sharp or soft the highlight is. It maps to the game's power value:
+- 0.0 = no highlight (correct for most walls, floors, matte surfaces)
+- 0.3–0.5 = shiny plastic
+- 1.0 = maximum shine
 
-- Roughness 0.0 = maximum sharpness (game power 100)
-- Roughness 0.5 = medium (game power 50)
-- Roughness 1.0 = maximum softness (game power 0)
+New materials write this as a gray shininess (same value on all three color channels). Multi-colored shine from original game levels is preserved only in thorough mode (see below).
 
-### Metallic
+### Roughness (highlight sharpness, reversed)
 
-The Metallic slider is not used for specular — leave it at 0. Specular is controlled entirely by IOR.
+Controls how tight or soft the highlight is. Note it runs opposite to the game's value — lower roughness means a sharper highlight:
+
+- 0.0 = sharpest highlight
+- 0.5 = medium
+- 0.9 = soft (typical for rails and walls in the original levels)
+- 1.0 = softest
+
+### Emission (glow)
+
+Black means no glow. Any other color makes the surface glow with that color. Works in both simple and thorough mode, and survives round-trips.
 
 ## Transparent Surfaces
 
 To make a surface semi-transparent:
 
-1. Set **Base Color** alpha to less than 1.0
-2. Set the material's **Blend Mode** to **Alpha Blend** (in the material properties, under Settings)
+1. Set Base Color alpha to less than 1.0
+2. Set the material's Blend Mode to Alpha Blend (in the material properties, under Settings)
 3. The surface will be translucent in-game
 
 ## Thorough Mode
 
-By default, HamsterMall uses a simplified material mapping. If you need exact round-trip fidelity (every value preserved), check **Thorough Extraction** when importing a MESHWORLD file.
+When extracting a MESHWORLD file, the "Thorough Extraction (preserve all data)" checkbox controls how exact the conversion is:
 
-In thorough mode, all material values are stored as Custom Properties on the material. You can edit them in Blender's Material Properties panel under **Custom Properties**. These are preserved on export.
+- **Simple (default, checkbox off):** shininess comes from the Metallic / Roughness sliders, so you can tweak the look freely in Blender. The original ambient color is kept automatically.
+- **Thorough (checkbox on):** the exact original values (ambient color, specular color, sharpness, reflection flag) are stored as Custom Properties on each material. On export, those exact values are written back, overriding the Metallic / Roughness sliders.
+
+Use thorough mode when editing an original game level and you want untouched surfaces to stay exactly as they were. You can view and edit the stored values in Blender under Material Properties → Custom Properties:
 
 | Custom Property | Description |
-|---|---|
-| **ambient** | Ambient color (RGBA) — not editable via Blender sliders |
-| **specular** | Specular color (RGBA) — overrides IOR if present |
-| **power** | Specular sharpness — overrides roughness if present |
-| **hasReflection** | Environment reflection flag (0 or 1) |
+| --- | --- |
+| ambient | Ambient color — kept automatically even in simple mode |
+| specular | Shininess color — thorough mode only, overrides the Metallic slider |
+| power | Highlight sharpness — thorough mode only, overrides the Roughness slider |
+| hasReflection | Reflection flag (0 or 1) — leave alone unless you know the level used it |
+
+Note: in thorough mode the Metallic / Roughness sliders are only for preview — the Custom Property values are what actually get exported. To switch a thorough material back to slider control, delete its `specular` and `power` Custom Properties.
 
 ## Tips
 
-- For matte surfaces: set IOR to 1.0 and Roughness to 1.0
-- For shiny plastic: set IOR to 3.0 and Roughness to 0.3
-- For mirror-like: set IOR to 5.0 and Roughness to 0.0
-- The game uses these values for the specular highlight only — diffuse color comes from Base Color
+- For matte surfaces: Metallic 0.0, Roughness 1.0
+- For shiny plastic: Metallic 0.3–0.5, Roughness 0.3
+- For mirror-like: Metallic 1.0, Roughness 0.0
+- Diffuse color always comes from Base Color; the other sliders only affect the highlight and glow
