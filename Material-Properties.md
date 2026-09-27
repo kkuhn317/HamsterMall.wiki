@@ -2,6 +2,8 @@
 
 How to set up materials for your Hamsterball levels in Blender.
 
+> Using the [Blender Add-on](Blender-Addon)? Skip to [Add-on materials](#add-on-materials) — same ideas, no modes, no clamping.
+
 ## The Basics
 
 Each surface in your level has a material. In Blender, you edit it with the Principled BSDF shader. When you export to MESHWORLD, HamsterMall converts the Blender settings back to the game's material format.
@@ -76,3 +78,12 @@ Note: in thorough mode the Metallic / Roughness sliders are only for preview —
 - For shiny plastic: Metallic 0.3–0.5, Roughness 0.3
 - For mirror-like: Metallic 1.0, Roughness 0.0
 - Diffuse color always comes from Base Color; the other sliders only affect the highlight and glow
+
+## Add-on materials
+
+The add-on has no simple/thorough modes — every material works like thorough mode. The **Hamsterball Material** panel on each material holds the exact values (ambient, specular, emissive, power, reflection flag, texture name) and export writes them verbatim. The Principled BSDF sliders are preview only.
+
+Two differences from HamsterMall:
+
+- **No clamping.** glTF's specular factor caps at 1.0; the add-on keeps full float range, so glass-like values (the stock glass uses 7+) survive round-trips.
+- **No fallback.** Materials without the panel (e.g. made from scratch outside the add-on) export derived values: Base Color for diffuse/ambient, Metallic/Roughness for shine. Add the panel values for exact control.
