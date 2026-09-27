@@ -28,6 +28,16 @@ Build geometry in Blender, then make sure the level has what the game needs:
 3. **Colors**: set background and ambient color in the scene's Hamsterball properties. Root bounds are computed from your geometry on export.
 4. Export and test as above.
 
+## Switching from HamsterMall
+
+Already have a level as a glTF/`.blend` from the HamsterMall workflow? You don't need to rebuild anything:
+
+1. Export it to `.MESHWORLD` from HamsterMall one last time (Create MESHWORLD tab)
+2. Import that `.MESHWORLD` with the add-on (**File → Import → Hamsterball MESHWORLD**)
+3. Carry on — geometry, materials, ref points, splines, lights, and colors all come through
+
+One caveat: geometry comes back triangulated (quads/ngons become tris on the HamsterMall export leg). Looks identical in-game, slightly less convenient to edit.
+
 ## MESH prop models
 
 The add-on also imports and exports `.MESH` model files (ball, hamster, chomper, ...). HamsterMall never supported these.
