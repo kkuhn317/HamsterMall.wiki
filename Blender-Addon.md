@@ -1,53 +1,84 @@
 # Blender Add-on
 
-The native Blender add-on ([Meshworld-Blender](https://github.com/kkuhn317/Meshworld-Blender)) replaces HamsterMall for level and model work. No glTF middle step: it reads and writes `.MESHWORLD` and `.MESH` files directly, and material values are stored exactly (no clamping).
+[Meshworld-Blender](https://github.com/kkuhn317/Meshworld-Blender) reads and writes Hamsterball levels and models directly in Blender. You can work without converting through glTF.
+
+| Format | What gets exported |
+| --- | --- |
+| `.MESHWORLD` level | Eligible geometry, reference points, splines and lights across the active scene, regardless of selection |
+| `.MESH` prop model | Selected mesh objects only, with a separate part for each material slot used by their faces |
 
 ## Installation
 
-1. Download `io_scene_meshworld.zip`
-2. In Blender, go to **Edit → Preferences → Add-ons → Install...**
-3. Select the ZIP file and click **Install Add-on**
-4. Enable it: **Import-Export: Hamsterball MESHWORLD**
+1. Open the [latest release](https://github.com/kkuhn317/Meshworld-Blender/releases/latest) and download **io_scene_meshworld.zip** under **Assets**. Leave the ZIP compressed.
+2. In Blender, open **Edit → Preferences → Add-ons**. Open the menu at the upper right and choose **Install from Disk**. Older versions may show **Install…** directly.
+3. Choose the downloaded ZIP and confirm the installation.
+4. Search for **Hamsterball MESHWORLD** in Add-ons and make sure it is enabled. Check **File → Import** for the two Hamsterball entries.
+
+## Upgrading from 1.0.0
+
+Back up your `.blend` file before updating. [Version 1.0.1](https://github.com/kkuhn317/Meshworld-Blender/releases/tag/v1.0.1) corrects the vertical texture orientation on levels and preserves more of the original material and model data.
+
+Updating the add-on leaves existing scenes unchanged. If you imported a level with 1.0.0, check arrow decals before exporting it again. For the most reliable comparison, import the original game file into a fresh scene and compare it with your edited copy. Reimporting from the original can recover values such as specular intensities that were clipped during an earlier import.
 
 ## Editing an existing level
 
-1. **File → Import → Hamsterball MESHWORLD (.meshworld)** and pick a `.MESHWORLD` file
-2. Optional: tick `Octree Hierarchy` to put each mesh node in its own collection, or pick a custom texture directory
-3. Edit in Blender — move platforms, add geometry, change materials
-4. **File → Export → Hamsterball MESHWORLD (.meshworld)** and save
-5. Test in-game: back up the original, copy your file into the `levels` folder under the right slot name, delete any `.cached` file, run the game
-
-See [Getting Started](Getting-Started) for slot file names and level-specific event notes — those work the same regardless of tool.
+1. Start with an empty scene. Remove the default cube and any unrelated meshes so they stay out of the export.
+2. Choose **File → Import → Hamsterball MESHWORLD (.meshworld)** and select a level file.
+3. Optionally enable **Octree Hierarchy** to organize imported nodes into Blender collections. This helps with editing. Export builds a new structure and does not recreate the original octree. For custom textures, see [Materials and textures](#materials-and-textures).
+4. Edit the level, then choose **File → Export → Hamsterball MESHWORLD (.meshworld)**. Save a working copy outside the game folder.
+5. Follow [Testing in-game](#testing-in-game) below.
 
 ## Making a new level
 
-Build geometry in Blender, then make sure the level has what the game needs:
+Build your platforms, then press **N** in the 3D Viewport to open the sidebar. Select the **Hamsterball** tab. The helpers place objects at the 3D cursor and mark them for export. Renaming a regular Blender empty, curve or light alone will not set the required export flag.
 
-1. **Start point**: in the 3D viewport's **Hamsterball** panel, type `START` in the helper name field and click **Add Ref Point**. You get an empty named `REF:START`. The exporter warns you if it's missing.
-2. **Goal and hazards**: name meshes per the [Event & Object Reference](Level-Objects-Reference) (`N:GOAL`, `E:LIMIT`, `SAFESPOT` empties, ...). **Add Spline** / **Add Light** helpers name new curves `C:...` and new lights `Light` automatically.
-3. **Colors**: set background and ambient color in the scene's Hamsterball properties. Root bounds are computed from your geometry on export.
-4. Export and test as above.
+1. **Set the start position.** Place the 3D cursor where the ball should spawn. Enter `START1-1` in **Helper Name** and click **Add Ref Point**. Blender creates `REF:START1-1`. For two-player races, add `START2-1` and `START2-2` at separate spawn positions.
+2. **Add a respawn point.** Place the cursor on a safe platform, enter `SAFESPOT` and click **Add Ref Point**. Repeat for additional checkpoints.
+3. **Add the goal and fall limits.** Name the goal platform `N:GOAL`. Place planes named `E:LIMIT` beneath the course with their normals facing up. See the [Event & Object Reference](Level-Objects-Reference) for more events and hazards.
+4. **Add any splines or lights.** **Add Spline** creates a curve with a `C:` prefix. **Add Light** creates a sun light using the helper name. Clear the field to use the default name `Light`.
+5. **Set the scene colors.** In **Scene Properties → Hamsterball Scene**, set the background and ambient colors. The exporter calculates root bounds from the exported geometry.
+6. Export the scene as a `.MESHWORLD` file and test it in-game.
+
+> **Check the full start name.** The 1.0.1 exporter checks for a name beginning with `REF:START`. A bare `REF:START` passes that check, but the game looks up numbered starts such as `START1-1`.
+
+## Testing in-game
+
+1. Close the game and back up the original level before replacing it.
+2. Copy the exported file into the game's `Levels` folder using the exact slot filename. See [Getting Started](Getting-Started) for slot names and level-specific events.
+3. If you added custom textures, copy them from the export's `textures` folder into the game's `Textures` folder. Back up any files you plan to replace.
+4. Delete only the matching cache file if it exists. For example, after replacing `Level1.MESHWORLD`, remove `Levels/level1.cached`. Leave other levels' caches alone.
+5. Launch Hamsterball and play the corresponding level.
 
 ## Switching from HamsterMall
 
-Already have a level as a glTF/`.blend` from the HamsterMall workflow? You don't need to rebuild anything:
+If your level is in a `.blend` file from the HamsterMall workflow, export your latest edits to glTF first. Use HamsterMall's **Create MESHWORLD** tab to convert the glTF to `.MESHWORLD`, then import that file into a fresh Blender scene with the add-on.
 
-1. Export it to `.MESHWORLD` from HamsterMall one last time (Create MESHWORLD tab)
-2. Import that `.MESHWORLD` with the add-on (**File → Import → Hamsterball MESHWORLD**)
-3. Carry on — geometry, materials, ref points, splines, lights, and colors all come through
-
-One caveat: geometry comes back triangulated (quads/ngons become tris on the HamsterMall export leg). Looks identical in-game, slightly less convenient to edit.
+This conversion triangulates quads and n-gons. Keep your original project if you want to edit the original topology later.
 
 ## MESH prop models
 
-The add-on also imports and exports `.MESH` model files (ball, hamster, chomper, ...). HamsterMall never supported these.
+1. Choose **File → Import → Hamsterball MESH (.mesh)**. Each model part becomes an object in a collection named after the file.
+2. Edit the model and select all the mesh objects you want to include. Choose **File → Export → Hamsterball MESH (.mesh)**.
+3. Check material assignments if the part count matters. A selected mesh with faces assigned to two different material slots exports as two parts. Unused slots do not create parts.
 
-1. **File → Import → Hamsterball MESH (.mesh)** — each model part becomes one object in a collection named after the file
-2. Edit, then select the objects and **File → Export → Hamsterball MESH (.mesh)** — each selected mesh becomes one model part
-3. Animation is file-per-frame: export one `.MESH` per pose (like the stock `Hamster-Trot1/2/3` files)
+For animation, export one `.MESH` file per pose, as in `Hamster-Trot1.MESH`, `Hamster-Trot2.MESH` and `Hamster-Trot3.MESH`.
 
 ## Materials and textures
 
-Materials work the same idea as HamsterMall's thorough mode, without the modes: the **Hamsterball Material** panel holds the exact values (ambient, specular, emissive, power, reflection flag, texture name) and export writes them verbatim. See [Material Properties](Material-Properties).
+Select an object and open **Material Properties → Hamsterball Material**. Use this panel to edit **Diffuse**, **Ambient**, **Specular**, **Emissive**, **Power**, **Has Reflection** and **Texture Name**. The Principled BSDF settings approximate the appearance in Blender. See [Material Properties](Material-Properties) for background on the game values.
 
-Textures are found in `../Textures` next to the level (or a custom directory), and copied to a `textures/` folder on export. Checker/brick-style textures render pixelated like in-game; decals and everything else filter smooth.
+In 1.0.1, ambient, specular and emissive components can exceed 1.0. Enter a higher number directly if the slider stops at 1.0. These values have a minimum of 0. Specular power ranges from 0 to 1000.
+
+- **Automatic search** looks in `../Textures`, `../textures` and then `./textures` relative to the imported file's folder.
+- **Use Custom Texture Directory** lets you choose a folder during import. A valid custom folder replaces the automatic search, so include all required images there.
+- **Export** copies available image files into a `textures` folder beside the exported file. A texture name alone cannot supply a missing image. The exporter keeps the source image's extension, including `.jpg`.
+- **Viewport filtering** uses nearest-neighbor sampling for texture names containing `checker` or `brick` and linear filtering for other textures.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Textures are missing | Verify the image files exist in the search folders above. If you chose a custom folder, check it for every required image or disable the override and reimport. |
+| The ball spawns in the wrong place | Check the position of `REF:START1-1` and the numbered two-player starts. If you created an ordinary empty, recreate it with **Add Ref Point**. |
+| The game still shows the old level | Confirm the game is closed, check the level slot and filename, then remove only that level's matching `.cached` file before restarting. |
+| An extra cube appears in the level | Remove unrelated meshes from the active scene before exporting. Deselecting them does not exclude them from a level export. |
