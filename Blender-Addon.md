@@ -14,11 +14,13 @@
 3. Choose the downloaded ZIP and confirm the installation.
 4. Search for **Hamsterball MESHWORLD** in Add-ons and make sure it is enabled. Check **File → Import** for the two Hamsterball entries.
 
-## Upgrading from 1.0.0
+## Upgrading to 1.0.2
 
-Back up your `.blend` file before updating. [Version 1.0.1](https://github.com/kkuhn317/Meshworld-Blender/releases/tag/v1.0.1) corrects the vertical texture orientation on levels and preserves more of the original material and model data.
+Back up your `.blend` file, install [version 1.0.2](https://github.com/kkuhn317/Meshworld-Blender/releases/tag/v1.0.2) and restart Blender. Updating the add-on keeps the transforms and shader nodes already saved in your project.
 
-Updating the add-on leaves existing scenes unchanged. If you imported a level with 1.0.0, check arrow decals before exporting it again. For the most reliable comparison, import the original game file into a fresh scene and compare it with your edited copy. Reimporting from the original can recover values such as specular intensities that were clipped during an earlier import.
+- **Reference rotations.** Version 1.0.2 fixes the rotation axes and order for `REF:` empties. Import the original `.MESHWORLD` into a fresh scene and compare the references with your edited copy before exporting. The add-on uses Blender's ZXY Euler order and exports world orientation, including parent rotations. If a source angle is invalid, the importer replaces just that angle with zero.
+- **Older materials.** Reapply **Diffuse** and **Emissive** in the [Hamsterball Material panel](#materials-and-textures) to refresh an older preview, or reimport the original file.
+- **Projects imported with 1.0.0.** Check arrow decals for reversed textures. Reimporting the original file also restores material values that the older importer may have clipped, such as high specular intensities.
 
 ## Editing an existing level
 
@@ -39,7 +41,7 @@ Build your platforms, then press **N** in the 3D Viewport to open the sidebar. S
 5. **Set the scene colors.** In **Scene Properties → Hamsterball Scene**, set the background and ambient colors. The exporter calculates root bounds from the exported geometry.
 6. Export the scene as a `.MESHWORLD` file and test it in-game.
 
-> **Check the full start name.** The 1.0.1 exporter checks for a name beginning with `REF:START`. A bare `REF:START` passes that check, but the game looks up numbered starts such as `START1-1`.
+> **Check the full start name.** The exporter checks for a name beginning with `REF:START`. A bare `REF:START` passes that check, but the game looks up numbered starts such as `START1-1`.
 
 ## Testing in-game
 
@@ -65,19 +67,37 @@ For animation, export one `.MESH` file per pose, as in `Hamster-Trot1.MESH`, `Ha
 
 ## Materials and textures
 
-Select an object and open **Material Properties → Hamsterball Material**. Use this panel to edit **Diffuse**, **Ambient**, **Specular**, **Emissive**, **Power**, **Has Reflection** and **Texture Name**. The Principled BSDF settings approximate the appearance in Blender. See [Material Properties](Material-Properties) for background on the game values.
+Select a mesh, choose its material slot and open **Material Properties → Hamsterball Material**. The panel shows the game values for both `.MESHWORLD` and `.MESH` exports.
 
-In 1.0.1, ambient, specular and emissive components can exceed 1.0. Enter a higher number directly if the slider stops at 1.0. These values have a minimum of 0. Specular power ranges from 0 to 1000.
+In **Solid** shading, set **Color** to **Material** to see the diffuse color. Switch to **Material Preview** or **Rendered** to check textures, transparency, highlights and emission. Lighting can make the same color look different across these views.
+
+| Setting | How to use it |
+| --- | --- |
+| **Diffuse** and **Alpha** | On imported materials, these controls update the viewport color and Principled BSDF. For a plain Principled material, you can also edit **Base Color** and **Alpha** directly. For a new material, set **Diffuse** in the panel to start syncing the viewport. |
+| **Textured surfaces** | Diffuse tints the image and Alpha multiplies its opacity. Use white and Alpha 1 to preserve the original image. A pixel with opacity 0.5 and panel Alpha 0.5 has opacity 0.25. |
+| **Specular** and **Power** | Set the highlight color and intensity with Specular. Increase Power for a sharper highlight. Blender approximates these settings using specular tint, level and roughness. Use the panel to change the exported game values. |
+| **Emissive** | Adds color even in darkness. On a Principled BSDF or Emission shader connected directly to Material Output, the exporter multiplies the linear emission color by strength. A red channel of 0.5 at strength 4 exports as 2. Editing Emissive in the panel sets the shader color and resets strength to 1. |
+| **Ambient** and **Has Reflection** | These control the game's ambient lighting response and reflection flag. The Blender preview does not simulate them. |
+
+Ambient, Specular and Emissive components can exceed 1.0. Type a higher value directly if the slider stops at 1.0. Power ranges from 0 to 1000.
+
+If emission color or strength comes from a linked node, set **Emissive** in the panel for export. The add-on preserves those links. The game stores a single emissive color, so complex shaders may look different in-game.
+
+### Texture files
 
 - **Automatic search** looks in `../Textures`, `../textures` and then `./textures` relative to the imported file's folder.
 - **Use Custom Texture Directory** lets you choose a folder during import. A valid custom folder replaces the automatic search, so include all required images there.
-- **Export** copies available image files into a `textures` folder beside the exported file. A texture name alone cannot supply a missing image. The exporter keeps the source image's extension, including `.jpg`.
+- **Texture Name** sets the requested filename. To change the image, select it in the Image Texture node feeding **Base Color**. The exporter prefers that image over unused nodes.
+- **Export** copies available images into a `textures` folder beside the exported file and keeps the source extension, including `.jpg`. A filename alone cannot supply a missing image.
+- **Duplicate filenames** are resolved automatically. Two different images named `floor.png` can export as `floor.png` and `floor_2.png`. The exporter updates the file references, reuses matching copies and skips names already in use. Copy the exported files into the game with those names intact.
 - **Viewport filtering** uses nearest-neighbor sampling for texture names containing `checker` or `brick` and linear filtering for other textures.
 
 ## Troubleshooting
 
 | Symptom | What to check |
 | --- | --- |
+| A reference points the wrong way in an older project | Compare it with the same reference in a fresh import of the original level. Updating the add-on leaves saved rotations unchanged. |
+| Emissive looks dark or has no halo | Check Material Preview or Rendered shading and use a nonzero emission color and strength. Emission brightens the surface. A surrounding halo requires a separate effect. |
 | Textures are missing | Verify the image files exist in the search folders above. If you chose a custom folder, check it for every required image or disable the override and reimport. |
 | The ball spawns in the wrong place | Check the position of `REF:START1-1` and the numbered two-player starts. If you created an ordinary empty, recreate it with **Add Ref Point**. |
 | The game still shows the old level | Confirm the game is closed, check the level slot and filename, then remove only that level's matching `.cached` file before restarting. |

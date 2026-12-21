@@ -81,9 +81,11 @@ Note: in thorough mode the Metallic / Roughness sliders are only for preview —
 
 ## Add-on materials
 
-The add-on has no simple/thorough modes — every material works like thorough mode. The **Hamsterball Material** panel on each material holds the exact values (ambient, specular, emissive, power, reflection flag, texture name) and export writes them verbatim. The Principled BSDF sliders are preview only.
+If you use the [Blender Add-on](Blender-Addon) directly, open **Material Properties → Hamsterball Material**. The Simple and Thorough modes described above belong to HamsterMall.
 
-Two differences from HamsterMall:
+- **Diffuse and Alpha** work with Principled Base Color and Alpha. On textured materials, use the panel to tint the image and adjust opacity.
+- **Emissive** uses emission color multiplied by strength for a directly connected Principled BSDF or Emission shader with constant inputs. If either input is linked, set the game color in the panel.
+- **Specular and Power** control the exported highlights. The Blender preview approximates them. The add-on preserves specular intensities above 1.0.
+- **Ambient and Has Reflection** are game-specific settings. Set them in the panel.
 
-- **No clamping.** glTF's specular factor caps at 1.0; the add-on keeps full float range, so glass-like values (the stock glass uses 7+) survive round-trips.
-- **No fallback.** Materials without the panel (e.g. made from scratch outside the add-on) export derived values: Base Color for diffuse/ambient, Metallic/Roughness for shine. Add the panel values for exact control.
+See [Materials and textures](Blender-Addon#materials-and-textures) for preview settings, texture filenames and export behavior.
